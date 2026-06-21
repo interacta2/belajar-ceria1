@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Berhitung | Belajar Ceria</title>
+  <link rel="stylesheet" href="../assets/style-umum.css">
+  <script src="../js/data.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .math-container { background: white; border-radius: 50px; padding: 1.5rem; }
+    .back-btn-menu {
+      background: #ff8c42; margin-bottom: 15px; display: inline-block;
+      padding: 6px 18px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer;
+      border: none; font-size: 0.9rem;
+    }
+    .level-badge { text-align: center; margin-bottom: 12px; }
+    .level-badge span {
+      background: #fff3e0; border-radius: 20px; padding: 5px 16px;
+      font-size: 0.85rem; color: #c25d00; font-weight: bold;
+    }
+    .skor-info { text-align: center; font-size: 0.95rem; color: #8B5E3C; margin-top: 12px; }
+    .nav-row { display: flex; gap: 12px; justify-content: center; margin-top: 15px; }
+    .nav-btn {
+      background: #ff8c42; border: none; padding: 8px 22px;
+      border-radius: 40px; font-weight: bold; color: white; cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-btn.next { background: #4caf50; }
+
+    .shake-red {
+      animation: geterSalah 0.4s ease-in-out;
+      background: #ffcdd2 !important;
+      border-color: #d32f2f !important;
+    }
+    @keyframes geterSalah {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes loncatGirang {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-18px) scale(1.1); }
+      60% { transform: translateY(0) scale(0.95); }
+    }
+    .loncat { animation: loncatGirang 0.6s ease; }
+
+    .t1-container { background: linear-gradient(135deg, #fff3e0, #ffe8c2); border-radius: 40px; padding: 25px 18px; text-align: center; }
+    .t1-objek-area {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+      align-items: center; min-height: 130px; margin: 20px 0;
+      background: white; border-radius: 35px; padding: 18px;
+    }
+    .t1-objek { font-size: 3rem; transition: 0.2s; }
+    .t1-pertanyaan { font-size: 1.2rem; font-weight: bold; color: #c25d00; margin-bottom: 8px; }
+    .t1-pilihan-row { display: flex; gap: 14px; justify-content: center; margin: 18px 0; flex-wrap: wrap; }
+    .t1-pilihan-btn {
+      background: #ffb347; border: none; width: 75px; height: 75px;
+      border-radius: 50%; font-size: 1.6rem; font-weight: bold; color: white;
+      cursor: pointer; box-shadow: 0 6px 0 #c25d1a; transition: 0.05s linear;
+    }
+    .t1-pilihan-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c25d1a; }
+
+    /* ===== TAB NAV KHUSUS TINGKAT 1 ===== */
+    .t1-tab-nav {
+      display: flex; gap: 8px; margin-bottom: 18px; background: #ffefcf;
+      padding: 6px; border-radius: 50px; flex-wrap: wrap;
+    }
+    .t1-tab-btn {
+      flex: 1; min-width: 100px; background: none; border: none; padding: 10px 6px;
+      font-size: 0.85rem; font-weight: bold; border-radius: 40px; cursor: pointer;
+      color: #c25d00; transition: 0.2s;
+    }
+    .t1-tab-btn.active { background: linear-gradient(135deg, #ffb347, #ff8c42); color: white; }
+
+    /* ===== SUB-MODE: PECAH BALON URUTAN ===== */
+    .balon-container {
+      background: linear-gradient(180deg, #b3e5fc, #e1f5fe);
+      border-radius: 40px; padding: 20px; text-align: center;
+      position: relative; overflow: hidden; min-height: 420px;
+    }
+    .balon-misi {
+      background: white; border-radius: 30px; padding: 10px 18px;
+      display: inline-block; font-weight: bold; color: #c25d00; margin-bottom: 10px;
+      font-size: 1.05rem; position: relative; z-index: 5;
+    }
+    .balon-arena {
+      position: relative; height: 360px; background: rgba(255,255,255,0.3);
+      border-radius: 30px; overflow: hidden;
+    }
+    .balon-item {
+      position: absolute; width: 70px; height: 88px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: bold; color: white;
+      animation: balonNaik linear forwards;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+      user-select: none;
+    }
+    @keyframes balonNaik {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-420px); }
+    }
+    .balon-item svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+    .balon-item.pop {
+      animation: none !important;
+      pointer-events: none;
+    }
+    .balon-pop-fx {
+      position: absolute; font-size: 2.2rem; pointer-events: none;
+      animation: popFx 0.5s ease forwards;
+      z-index: 20;
+    }
+    @keyframes popFx {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .balon-item.mantul { animation: balonMantul 0.4s ease, balonNaik linear forwards; }
+    @keyframes balonMantul {
+      0%, 100% { transform: scale(1) translateX(0); }
+      25% { transform: scale(0.85) translateX(-10px); }
+      50% { transform: scale(1.1) translateX(10px); }
+      75% { transform: scale(0.95) translateX(-5px); }
+    }
+    .confetti-piece {
+      position: absolute; width: 8px; height: 14px; top: -10px;
+      animation: confettiJatuh 1.2s ease-in forwards; z-index: 25;
+    }
+    @keyframes confettiJatuh {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
+    .balon-kategori-pilih {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0;
+    }
+    .balon-kategori-btn {
+      background: white; border: 3px solid #0288d1; border-radius: 30px;
+      padding: 12px 18px; font-weight: bold; color: #01579b; font-size: 0.95rem;
+      cursor: pointer; box-shadow: 0 5px 0 #0277bd; transition: 0.05s linear;
+    }
+    .balon-kategori-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0277bd; }
+    .balon-aturan-badge {
+      background: #0288d1; color: white; border-radius: 30px; padding: 8px 16px;
+      display: inline-block; font-weight: bold; font-size: 0.95rem; margin-bottom: 10px;
+    }
+    .balon-progress-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .balon-progress-dot {
+      width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+      font-weight: bold; color: #01579b; transition: 0.2s;
+    }
+    .balon-progress-dot.filled { background: #4caf50; color: white; transform: scale(1.1); }
+
+    /* ===== SUB-MODE: BERI MAKAN HEWAN ===== */
+    .makan-container {
+      background: linear-gradient(180deg, #c8e6c9, #e8f5e9);
+      border-radius: 40px; padding: 20px; text-align: center;
+    }
+    .makan-instruksi {
+      background: white; border-radius: 30px; padding: 14px 20px;
+      font-size: 1.1rem; font-weight: bold; color: #2e7d32; margin-bottom: 18px;
+    }
+    .makan-arena {
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      min-height: 280px; justify-content: center; position: relative;
+    }
+    .makan-sapi {
+      font-size: 6rem; transition: transform 0.15s;
+      position: relative;
+    }
+    .makan-sapi.kunyah { animation: sapiKunyah 0.4s ease 2; }
+    @keyframes sapiKunyah {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(-3deg); }
+    }
+    .makan-mulut-target {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-30%);
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 3px dashed #ff8c42; opacity: 0.6;
+    }
+    .makan-mulut-target.dragover { background: rgba(255,140,66,0.25); opacity: 1; transform: translateX(-30%) scale(1.15); }
+    .makan-progress-row { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+    .makan-progress-dot {
+      width: 26px; height: 26px; border-radius: 50%; background: #e0e0e0;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+      transition: 0.2s;
+    }
+    .makan-progress-dot.filled { background: #4caf50; transform: scale(1.1); }
+    .makan-apel-tray {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 16px;
+    }
+    .makan-apel {
+      font-size: 2.6rem; cursor: grab; user-select: none; transition: transform 0.1s;
+    }
+    .makan-apel:active { cursor: grabbing; transform: scale(0.9); }
+    .makan-apel.dragging { opacity: 0.4; }
+    .makan-apel.used { opacity: 0.2; pointer-events: none; }
+    .makan-drag-ghost {
+      position: fixed; pointer-events: none; z-index: 9999;
+      font-size: 2.6rem; transform: translate(-50%, -50%);
+    }
+    .makan-feedback {
+      margin-top: 10px; font-weight: bold; font-size: 1rem; min-height: 24px;
+    }
+    .makan-feedback.salah { color: #d32f2f; animation: geterSalah 0.4s ease-in-out; }
+    .makan-feedback.benar { color: #2e7d32; }
+
+    /* ===== TAB NAV TINGKAT 2 & 3 ===== */
+    .t2-tab-nav, .t3-tab-nav {
+      display: flex; gap: 8px; margin-bottom: 18px; background: #ffefcf;
+      padding: 6px; border-radius: 50px; flex-wrap: wrap;
+    }
+    .t2-tab-btn, .t3-tab-btn {
+      flex: 1; min-width: 110px; background: none; border: none; padding: 10px 6px;
+      font-size: 0.85rem; font-weight: bold; border-radius: 40px; cursor: pointer;
+      color: #c25d00; transition: 0.2s;
+    }
+    .t2-tab-btn.active, .t3-tab-btn.active { background: linear-gradient(135deg, #ffb347, #ff8c42); color: white; }
+
+    /* ===== SUB-MODE: TIMBANGAN AJAIB ===== */
+    .timb-container { background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius: 40px; padding: 25px 18px; text-align: center; }
+    .timb-soal { font-size: 1.1rem; font-weight: bold; color: #c25d00; margin-bottom: 14px; }
+    .timb-rangka { position: relative; width: 100%; max-width: 420px; margin: 0 auto 18px auto; height: 200px; }
+    .timb-tiang {
+      position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      width: 10px; height: 110px; background: #8d6e63; border-radius: 6px;
+    }
+    .timb-alas {
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 90px; height: 14px; background: #6d4c41; border-radius: 8px;
+    }
+    .timb-batang {
+      position: absolute; top: 105px; left: 50%; width: 280px; height: 8px;
+      background: #a1887f; border-radius: 6px; transform-origin: center center;
+      transform: translateX(-50%) rotate(0deg); transition: transform 0.5s ease;
+    }
+    .timb-batang.miring-kiri { transform: translateX(-50%) rotate(-12deg); }
+    .timb-batang.miring-kanan { transform: translateX(-50%) rotate(12deg); }
+    .timb-piring {
+      position: absolute; top: 8px; width: 110px; height: 70px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .timb-piring.kiri { left: -10px; }
+    .timb-piring.kanan { right: -10px; }
+    .timb-tali { width: 2px; height: 30px; background: #8d6e63; }
+    .timb-mangkuk {
+      width: 100px; height: 36px; background: linear-gradient(145deg,#ffd966,#ffb347);
+      border-radius: 0 0 50px 50px; border: 3px solid #c25d1a; border-top: none;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #5a3a1a; font-size: 0.95rem;
+    }
+    .timb-balok-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .timb-balok {
+      background: linear-gradient(145deg,#90caf9,#42a5f5); border: 3px solid #1565c0;
+      border-radius: 16px; padding: 14px 20px; font-size: 1.2rem; font-weight: bold;
+      color: white; cursor: pointer; box-shadow: 0 5px 0 #0d47a1; transition: 0.1s;
+    }
+    .timb-balok:active { transform: translateY(4px); box-shadow: 0 1px 0 #0d47a1; }
+    .timb-alarm-text { color: #d32f2f; font-weight: bold; margin-top: 10px; animation: geterSalah 0.4s ease-in-out; }
+
+    /* ===== SUB-MODE: KATAK PELOMPAT ===== */
+    .katak-container { background: linear-gradient(180deg, #81d4fa, #4fc3f7); border-radius: 40px; padding: 22px 16px; text-align: center; overflow: hidden; }
+    .katak-misi { background: white; border-radius: 24px; padding: 10px 16px; display: inline-block; font-weight: bold; color: #01579b; margin-bottom: 14px; }
+    .katak-sungai { position: relative; min-height: 110px; display: flex; align-items: center; justify-content: center; }
+    .katak-emoji { font-size: 3rem; position: relative; z-index: 5; transition: left 0.4s ease, bottom 0.4s ease; }
+    .katak-batu-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .katak-batu {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a1887f, #6d4c41);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: white; font-size: 1.1rem; cursor: pointer;
+      box-shadow: 0 5px 0 #3e2723; transition: 0.1s;
+    }
+    .katak-batu:active { transform: translateY(3px); box-shadow: 0 2px 0 #3e2723; }
+    .katak-batu.dilewati { background: radial-gradient(circle at 35% 30%, #a5d6a7, #4caf50); opacity: 0.6; }
+    .katak-nyebur { animation: katakByur 0.5s ease; }
+    @keyframes katakByur {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(20px) scale(0.8) rotate(15deg); opacity: 0.6; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .katak-splash { font-size: 1.6rem; animation: splashFx 0.5s ease forwards; }
+    @keyframes splashFx { 0% { opacity: 1; transform: scale(0.6);} 100% { opacity: 0; transform: scale(1.6) translateY(10px);} }
+
+    /* ===== SUB-MODE: BRANKAS DETEKTIF ===== */
+    .brankas-container { background: linear-gradient(135deg, #5d4037, #3e2723); border-radius: 40px; padding: 25px 18px; text-align: center; }
+    .brankas-pintu {
+      background: linear-gradient(145deg,#a1887f,#795548); border-radius: 24px;
+      padding: 20px; max-width: 360px; margin: 0 auto 18px auto;
+      box-shadow: inset 0 0 0 4px #3e2723, 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .brankas-deret {
+      background: #2b1b14; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      font-size: 1.4rem; font-weight: bold; color: #ffd966; letter-spacing: 2px;
+      font-family: 'Courier New', monospace;
+    }
+    .brankas-petunjuk { color: #ffd966; font-size: 0.85rem; margin-bottom: 14px; }
+    .brankas-keypad-display {
+      background: #000; color: #ffd966; font-family: 'Courier New', monospace;
+      font-size: 1.6rem; border-radius: 12px; padding: 10px; margin-bottom: 12px;
+      min-height: 44px; letter-spacing: 4px;
+    }
+    .brankas-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 0 auto; }
+    .brankas-key {
+      background: linear-gradient(145deg,#ffb347,#ff8c42); border: none; border-radius: 12px;
+      padding: 14px 0; font-size: 1.2rem; font-weight: bold; color: white; cursor: pointer;
+      box-shadow: 0 4px 0 #c25d1a; transition: 0.1s;
+    }
+    .brankas-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #c25d1a; }
+    .brankas-key.aksi { background: linear-gradient(145deg,#ef5350,#c62828); box-shadow: 0 4px 0 #8e0000; }
+    .brankas-key.konfirm { background: linear-gradient(145deg,#66bb6a,#388e3c); box-shadow: 0 4px 0 #1b5e20; }
+    .brankas-shake { animation: geterSalah 0.4s ease-in-out; }
+    .brankas-harta { font-size: 3.5rem; animation: hartaMuncul 0.6s ease; }
+    @keyframes hartaMuncul { 0% { transform: scale(0) rotate(-20deg); opacity:0; } 100% { transform: scale(1) rotate(0deg); opacity:1; } }
+
+    /* ===== SUB-MODE: MANAJER KAFE ===== */
+    .kafe-container { background: linear-gradient(135deg, #efebe9, #d7ccc8); border-radius: 40px; padding: 22px 18px; }
+    .kafe-papan-menu { background: #fff; border-radius: 24px; padding: 16px; margin-bottom: 16px; box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+    .kafe-menu-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 4px; border-bottom: 1px dashed #d7ccc8; font-size: 0.95rem; color: #4e342e;
+    }
+    .kafe-menu-item:last-child { border-bottom: none; }
+    .kafe-cerita {
+      background: #fff8e1; border-radius: 24px; padding: 16px 18px; margin-bottom: 16px;
+      font-size: 0.98rem; color: #5a3a1a; line-height: 1.7; border: 2px dashed #ffd966;
+    }
+    .kafe-kasir-mesin { background: linear-gradient(145deg, #6d4c41, #4e342e); border-radius: 24px; padding: 18px; text-align: center; }
+    .kafe-kasir-display {
+      background: #2b1b14; color: #ffd966; font-family: 'Courier New', monospace;
+      font-size: 1.6rem; border-radius: 12px; padding: 12px; margin-bottom: 12px; min-height: 50px;
+    }
+    .kafe-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 260px; margin: 0 auto; }
+    .kafe-key {
+      background: linear-gradient(145deg,#a1887f,#795548); border: none; border-radius: 12px;
+      padding: 14px 0; font-size: 1.2rem; font-weight: bold; color: white; cursor: pointer;
+      box-shadow: 0 4px 0 #3e2723; transition: 0.1s;
+    }
+    .kafe-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #3e2723; }
+    .kafe-key.aksi { background: linear-gradient(145deg,#ef5350,#c62828); box-shadow: 0 4px 0 #8e0000; }
+    .kafe-key.konfirm { background: linear-gradient(145deg,#66bb6a,#388e3c); box-shadow: 0 4px 0 #1b5e20; }
+    .kafe-shake { animation: geterSalah 0.4s ease-in-out; }
+    .kafe-uang-tebar { text-align:center; font-size: 2.2rem; min-height: 50px; }
+
+    .t2-container { background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius: 40px; padding: 25px 18px; }
+    .t2-mesin {
+      background: linear-gradient(145deg, #a1887f, #795548);
+      border-radius: 30px; padding: 25px 18px; text-align: center;
+      box-shadow: inset 0 0 0 4px #5d4037; position: relative; margin-bottom: 10px;
+    }
+    .t2-persamaan {
+      font-size: 1.8rem; font-weight: bold; color: white;
+      background: #4e342e; border-radius: 20px; padding: 14px;
+      display: inline-block; min-width: 220px;
+    }
+    .t2-bolong {
+      display: inline-block; min-width: 50px; padding: 2px 10px;
+      border-radius: 12px; border: 3px dashed #ffd966; background: #4e342e; color: #ffd966;
+    }
+    .t2-bolong.filled { background: #4caf50; border-color: #2e7d32; color: white; }
+    .t2-asap { font-size: 2rem; opacity: 0; transition: 0.4s; }
+    .t2-asap.show { opacity: 1; animation: asapNaik 1s ease forwards; }
+    @keyframes asapNaik { 0% { opacity: 0.9; transform: translateY(0);} 100% { opacity: 0; transform: translateY(-30px);} }
+    .t2-rodagigi-row { display: flex; gap: 14px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+    .t2-rodagigi {
+      background: radial-gradient(circle, #ffd966, #ffb347);
+      border: 3px solid #c25d1a; border-radius: 50%;
+      width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: bold; color: #5a3a1a; cursor: pointer;
+      box-shadow: 0 5px 0 #a8651f; transition: 0.1s;
+    }
+    .t2-rodagigi:active { transform: rotate(25deg) translateY(3px); box-shadow: 0 2px 0 #a8651f; }
+    .t2-track-wrap { background: #fff; border-radius: 30px; padding: 14px 18px; margin-top: 10px; }
+    .t2-track { background: #e0e0e0; border-radius: 30px; height: 28px; position: relative; overflow: visible; }
+    .t2-track-fill { background: linear-gradient(90deg, #66bb6a, #43a047); height: 100%; border-radius: 30px; transition: width 0.5s ease; }
+    .t2-mobil { position: absolute; top: -18px; font-size: 2rem; transition: left 0.5s ease; transform: translateX(-50%); }
+
+    .t3-container { background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius: 40px; padding: 25px 18px; }
+    .t3-struk {
+      background: white; border-radius: 18px; padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12); font-family: 'Courier New', monospace;
+      max-width: 380px; margin: 0 auto 18px auto; position: relative;
+    }
+    .t3-struk-judul { text-align: center; font-weight: bold; font-size: 1.1rem; color: #c25d00; border-bottom: 2px dashed #ccc; padding-bottom: 8px; margin-bottom: 8px; }
+    .t3-struk-barang { font-size: 1.4rem; text-align: center; margin: 8px 0; }
+    .t3-struk-line { display: flex; justify-content: space-between; font-size: 0.95rem; color: #8B5E3C; padding: 3px 0; }
+    .t3-struk-total { border-top: 2px dashed #ccc; margin-top: 8px; padding-top: 8px; font-weight: bold; font-size: 1.1rem; display: flex; justify-content: space-between; color: #c25d00; }
+    .t3-cerita {
+      background: #fff; border-radius: 25px; padding: 14px 18px; margin-bottom: 16px;
+      font-size: 1rem; color: #5a3a1a; text-align: center; line-height: 1.6;
+    }
+    .t3-kasir-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 18px 0; }
+    .t3-kasir-btn {
+      background: linear-gradient(145deg, #ffb347, #ff8c42);
+      border: none; border-radius: 18px; padding: 16px 14px; min-width: 130px;
+      color: white; font-weight: bold; font-size: 1.05rem; cursor: pointer;
+      box-shadow: 0 6px 0 #c25d1a; transition: 0.05s linear;
+    }
+    .t3-kasir-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c25d1a; }
+    .t3-uang-tebar { text-align: center; font-size: 2.2rem; min-height: 50px; }
+    .t3-tips {
+      background: #fff8e1; border-radius: 20px; padding: 14px 16px; margin-top: 14px;
+      font-size: 0.85rem; color: #8B5E3C; border: 2px dashed #ffd966;
+    }
+
+    @media (max-width: 600px) {
+      .t1-objek { font-size: 2.2rem; }
+      .t1-pilihan-btn { width: 60px; height: 60px; font-size: 1.3rem; }
+      .t2-persamaan { font-size: 1.1rem; min-width: unset; padding: 10px; }
+      .t2-rodagigi { width: 58px; height: 58px; font-size: 1.1rem; }
+      .t3-kasir-btn { min-width: 100px; font-size: 0.9rem; padding: 12px 10px; }
+
+      /* Tab nav tingkat 1 */
+      .t1-tab-btn { font-size: 0.7rem; padding: 8px 4px; min-width: 80px; }
+
+      /* Pecah Balon */
+      .balon-arena { height: 300px; }
+      .balon-item { width: 56px; height: 70px; font-size: 1.2rem; }
+      @keyframes balonNaik { 0% { transform: translateY(0); } 100% { transform: translateY(-340px); } }
+      .balon-misi { font-size: 0.85rem; padding: 8px 12px; }
+
+      /* Beri Makan Hewan */
+      .makan-sapi { font-size: 4rem; }
+      .makan-mulut-target { width: 38px; height: 38px; bottom: 10px; }
+      .makan-apel { font-size: 2rem; }
+      .makan-apel-tray { gap: 10px; }
+      .makan-instruksi { font-size: 0.9rem; padding: 10px 14px; }
+      .makan-arena { min-height: 200px; }
+
+      /* Mesin Angka Bolong */
+      .t2-mesin { padding: 18px 10px; }
+      .t2-rodagigi-row { gap: 10px; }
+
+      /* Simulasi Kasir */
+      .t3-struk { padding: 14px; max-width: 100%; }
+      .t3-cerita { font-size: 0.9rem; padding: 12px 14px; }
+
+      /* Tab nav tingkat 2 & 3 */
+      .t2-tab-btn, .t3-tab-btn { font-size: 0.68rem; padding: 8px 4px; min-width: 88px; }
+
+      /* Timbangan Ajaib */
+      .timb-rangka { height: 170px; }
+      .timb-batang { width: 220px; top: 85px; }
+      .timb-tiang { height: 90px; }
+      .timb-piring { width: 90px; }
+      .timb-mangkuk { width: 80px; height: 30px; font-size: 0.8rem; }
+      .timb-balok { font-size: 1rem; padding: 11px 16px; }
+
+      /* Katak Pelompat */
+      .katak-emoji { font-size: 2.4rem; }
+      .katak-batu { width: 52px; height: 52px; font-size: 0.95rem; }
+      .katak-misi { font-size: 0.8rem; padding: 8px 12px; }
+
+      /* Brankas Detektif */
+      .brankas-deret { font-size: 1.1rem; padding: 12px; letter-spacing: 1px; }
+      .brankas-petunjuk { font-size: 0.75rem; }
+      .brankas-key, .kafe-key { padding: 11px 0; font-size: 1rem; }
+      .brankas-keypad-display, .kafe-kasir-display { font-size: 1.3rem; }
+
+      /* Manajer Kafe */
+      .kafe-menu-item { font-size: 0.82rem; }
+      .kafe-cerita { font-size: 0.85rem; padding: 12px 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .t1-pilihan-btn { width: 52px; height: 52px; font-size: 1.1rem; }
+      .t2-persamaan { font-size: 0.95rem; }
+      .t2-rodagigi { width: 50px; height: 50px; font-size: 0.95rem; }
+      .balon-item { width: 48px; height: 60px; font-size: 1rem; }
+      .makan-sapi { font-size: 3.4rem; }
+      .makan-apel { font-size: 1.7rem; }
+      .t3-kasir-btn { min-width: 88px; font-size: 0.8rem; padding: 10px 8px; }
+      .t1-tab-btn { font-size: 0.62rem; padding: 7px 3px; min-width: 70px; }
+      .t2-tab-btn, .t3-tab-btn { font-size: 0.58rem; padding: 7px 3px; min-width: 76px; }
+
+      .timb-rangka { height: 150px; }
+      .timb-batang { width: 190px; top: 75px; }
+      .timb-mangkuk { width: 70px; height: 28px; font-size: 0.72rem; }
+      .timb-balok { font-size: 0.9rem; padding: 9px 13px; }
+
+      .katak-emoji { font-size: 2rem; }
+      .katak-batu { width: 46px; height: 46px; font-size: 0.85rem; }
+
+      .brankas-keypad, .kafe-keypad { max-width: 210px; gap: 6px; }
+      .brankas-key, .kafe-key { padding: 9px 0; font-size: 0.9rem; }
+      .brankas-deret { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo"><h2>🔢 Belajar Berhitung</h2></div>
+    <div class="user-info">
+      <span id="userName"></span>
+      <button class="logout-btn" onclick="logoutMurid()">🚪 Keluar</button>
+    </div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/murid.js"></script>
+<script>
+    let currentUser = getCurrentUser();
+    if (!currentUser) window.location.href = "dashboard.html";
+    document.getElementById("userName").innerHTML = `🧒 ${currentUser}`;
+
+    let umurSiswa = parseInt(localStorage.getItem('umur_' + currentUser)) || 5;
+    if (umurSiswa < 5) umurSiswa = 5;
+    if (umurSiswa > 15) umurSiswa = 15;
+
+    function _sfxPlayBerhitung(path) {
+      const a = new Audio(path);
+      a.volume = parseFloat(localStorage.getItem('sfx_saved_volume') || '0.6');
+      a.play().catch(e => {});
+    }
+    const sfxBoing     = { play: () => _sfxPlayBerhitung('../assets/boing.mp3') };
+    const sfxKaching   = { play: () => _sfxPlayBerhitung('../assets/kaching.mp3') };
+    const sfxBenarUmum = { play: () => _sfxPlayBerhitung('../assets/ejaanbenar.mp3') };
+    const sfxSalahUmum = { play: () => _sfxPlayBerhitung('../assets/ejaansalah.mp3') };
+    const sfxPop       = { play: () => _sfxPlayBerhitung('../assets/pop.mp3') };       
+    const sfxNyam      = { play: () => _sfxPlayBerhitung('../assets/nyam.mp3') };      
+    const sfxAlarm     = { play: () => _sfxPlayBerhitung('../assets/alarm.mp3') };     
+    const sfxByur      = { play: () => _sfxPlayBerhitung('../assets/byur.mp3') };      
+    const sfxKatak     = { play: () => _sfxPlayBerhitung('../assets/katak.mp3') };     
+
+    const t1ObjekList = ["🐱","🍎","🐶","🍌","🐰","🍓","🐥","🍊","🦋","🍇","🐠","🍉"];
+    let t1Index = 0, t1Total = 20, t1Skor = 0, t1Soal = null, t1Shaking = false;
+    let t1SubTab = "tangkap"; // tangkap | balon | makan
+
+    function getT1TabHtml() {
+      const tabs = [
+        { id: "tangkap", label: "🔢 Tangkap & Hitung" },
+        { id: "balon",   label: "🎈 Pecah Balon" },
+        { id: "makan",   label: "🐮 Beri Makan" }
+      ];
+      return `<div class="t1-tab-nav">${tabs.map(t =>
+        `<button class="t1-tab-btn ${t1SubTab === t.id ? 'active' : ''}" onclick="t1GantiTab('${t.id}')">${t.label}</button>`
+      ).join("")}</div>`;
+    }
+
+    function t1GantiTab(tabId) {
+      t1SubTab = tabId;
+      // Bersihkan timer spawn balon kalau lagi pindah keluar dari mode balon
+      if (typeof balonSpawnTimer !== 'undefined' && balonSpawnTimer) {
+        clearInterval(balonSpawnTimer);
+        balonSpawnTimer = null;
+        balonSelesai = true;
+      }
+      if (tabId === "tangkap") t1Mulai();
+      else if (tabId === "balon") balonMulai();
+      else if (tabId === "makan") makanMulai();
+    }
+
+    function t1Generate() {
+      const objek = t1ObjekList[Math.floor(Math.random() * t1ObjekList.length)];
+      const jumlah = Math.floor(Math.random() * 4) + 2;
+      let opsiSet = new Set([jumlah]);
+      while (opsiSet.size < 3) {
+        let off = Math.floor(Math.random() * 3) + 1;
+        let salah = jumlah + (Math.random() > 0.5 ? off : -off);
+        if (salah >= 1 && salah <= 8) opsiSet.add(salah);
+      }
+      return { objek, jumlah, opsi: Array.from(opsiSet).sort(() => Math.random() - 0.5) };
+    }
+
+    function t1Mulai() {
+      t1Index = 0; t1Skor = 0; t1Shaking = false;
+      t1Soal = t1Generate();
+      t1Render();
+    }
+
+    function t1Render() {
+      if (t1Index >= t1Total) { t1RenderHasil(); return; }
+      const objekHtml = Array(t1Soal.jumlah).fill(0).map((_, i) =>
+        `<span class="t1-objek" id="t1obj_${i}">${t1Soal.objek}</span>`
+      ).join("");
+      const pilihanHtml = t1Soal.opsi.map(n =>
+        `<button class="t1-pilihan-btn ${t1Shaking === n ? 'shake-red' : ''}" onclick="t1Jawab(${n})">${n}</button>`
+      ).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="level-badge"><span>🎈 Tangkap &amp; Hitung — Soal ${t1Index + 1} / ${t1Total}</span></div>
+          <div class="t1-container">
+            <div class="t1-pertanyaan">Ada berapa banyak ini?</div>
+            <div class="t1-objek-area">${objekHtml}</div>
+            <div class="t1-pilihan-row">${pilihanHtml}</div>
+          </div>
+          <div class="skor-info">⭐ Benar: ${t1Skor} dari ${t1Index} soal</div>
+        </div>
+      `;
+    }
+
+    function t1Jawab(pilih) {
+      if (t1Shaking) return;
+      if (pilih === t1Soal.jumlah) {
+        t1Skor++;
+        for (let i = 0; i < t1Soal.jumlah; i++) {
+          const el = document.getElementById("t1obj_" + i);
+          if (el) el.classList.add("loncat");
+        }
+        setTimeout(() => sfxBenarUmum.play(), 200);
+        updateMathProgress(currentUser, false, 'berhitung_tangkap');
+        setTimeout(() => {
+          t1Index++;
+          t1Soal = t1Generate();
+          t1Render();
+        }, 700);
+      } else {
+        t1Shaking = pilih;
+        sfxSalahUmum.play();
+        t1Render();
+        setTimeout(() => { t1Shaking = false; t1Render(); }, 600);
+      }
+    }
+
+    function t1RenderHasil() {
+      const nilai = Math.round((t1Skor / t1Total) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_tangkap');
+      const pesan = nilai === 100 ? "🎉 Hebat sekali, sempurna!" : (nilai >= 70 ? "🌟 Bagus banget!" : "💪 Yuk coba lagi, pasti bisa!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="t1-container">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="color:#c25d00;">Selesai!</h2>
+            <div style="font-size:2rem; margin:10px 0;">${t1Skor} / ${t1Total}</div>
+            <div style="font-weight:bold; color:#c25d00;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="t1Mulai()">🔄 Main Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: PECAH BALON KATEGORI
+    // ============================================================
+    const balonWarna = ["#ff6b6b","#4ecdc4","#ffd93d","#a78bfa","#ff9f43","#6ab04c","#f06292"];
+
+    const balonKategoriList = [
+      { id: "genap",   label: "🔵 Angka Genap",     cek: (n) => n % 2 === 0 },
+      { id: "ganjil",  label: "🟢 Angka Ganjil",    cek: (n) => n % 2 !== 0 },
+      { id: "kel3",    label: "✖️ Kelipatan 3",     cek: (n) => n % 3 === 0 },
+      { id: "kel5",    label: "✖️ Kelipatan 5",     cek: (n) => n % 5 === 0 }
+    ];
+
+    let balonRound = 1, balonTotalRound = 15;
+    let balonSkor = 0;
+    let balonTarget = 8;       // jumlah balon benar yang harus dipecahkan per ronde
+    let balonTepatCount = 0;
+    let balonKategoriAktif = null;
+    let balonSpawnTimer = null;
+    let balonSelesai = false;
+    let balonFaseKategori = true; // true = lagi pilih kategori, false = lagi main
+
+    function balonMulai() {
+      balonRound = 1; balonSkor = 0;
+      balonFaseKategori = true;
+      balonRenderPilihKategori();
+    }
+
+    function balonRenderPilihKategori() {
+      if (balonSpawnTimer) { clearInterval(balonSpawnTimer); balonSpawnTimer = null; }
+      const arenaLama = document.getElementById("balonArena");
+      if (arenaLama) arenaLama.innerHTML = "";
+
+      // Acak 2 pilihan kategori tiap ronde
+      const pilihan = [...balonKategoriList].sort(() => Math.random() - 0.5).slice(0, 2);
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="level-badge"><span>🎈 Pecah Balon Kategori — Ronde ${balonRound} / ${balonTotalRound}</span></div>
+          <div class="balon-container" style="min-height:220px;">
+            <p style="color:#01579b; font-weight:bold; margin-bottom:6px;">Pilih aturan balon yang mau dipecahkan!</p>
+            <div class="balon-kategori-pilih">
+              ${pilihan.map(k => `<button class="balon-kategori-btn" onclick="balonPilihKategori('${k.id}')">${k.label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="skor-info">⭐ Skor: ${balonSkor}</div>
+        </div>
+      `;
+    }
+
+    function balonPilihKategori(katId) {
+      balonKategoriAktif = balonKategoriList.find(k => k.id === katId);
+      balonFaseKategori = false;
+      balonTepatCount = 0;
+      // Target makin banyak tiap ronde (makin lama makin rame), max 12
+      balonTarget = Math.min(6 + Math.floor(balonRound / 2), 12);
+      balonSelesai = false;
+      balonRenderArena();
+      balonMulaiSpawn();
+    }
+
+    function balonRenderArena() {
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="level-badge"><span>🎈 Pecah Balon Kategori — Ronde ${balonRound} / ${balonTotalRound}</span></div>
+          <div class="balon-container">
+            <div class="balon-aturan-badge">Pecahkan: ${balonKategoriAktif.label}</div>
+            <div class="balon-arena" id="balonArena"></div>
+            <div class="balon-progress-row" id="balonProgressRow">
+              ${Array(balonTarget).fill(0).map((_, i) => `<div class="balon-progress-dot" id="balonDot_${i}"></div>`).join("")}
+            </div>
+          </div>
+          <div class="skor-info">⭐ Skor: ${balonSkor}</div>
+        </div>
+      `;
+    }
+
+    function balonMulaiSpawn() {
+      // Makin lama (round makin tinggi) makin cepat spawn-nya
+      const spawnInterval = Math.max(750 - balonRound * 60, 350); // ms antar spawn, makin cepat tiap ronde
+      let spawnCounter = 0;
+      const maxSpawn = balonTarget * 3; // total balon yang dispawn (campuran benar & jebakan)
+
+      balonSpawnSatu(); // spawn pertama langsung
+      spawnCounter++;
+
+      balonSpawnTimer = setInterval(() => {
+        if (balonSelesai || spawnCounter >= maxSpawn) {
+          clearInterval(balonSpawnTimer);
+          balonSpawnTimer = null;
+          return;
+        }
+        balonSpawnSatu();
+        spawnCounter++;
+      }, spawnInterval);
+    }
+
+    function balonSpawnSatu() {
+      const arena = document.getElementById("balonArena");
+      if (!arena || balonSelesai) return;
+
+      // 55% peluang angka yang sesuai aturan, 45% jebakan
+      let angka;
+      if (Math.random() < 0.55) {
+        // Cari angka yang sesuai aturan (1-30)
+        let kandidat = [];
+        for (let i = 1; i <= 30; i++) if (balonKategoriAktif.cek(i)) kandidat.push(i);
+        angka = kandidat[Math.floor(Math.random() * kandidat.length)];
+      } else {
+        let coba = 0;
+        do {
+          angka = Math.floor(Math.random() * 30) + 1;
+          coba++;
+        } while (balonKategoriAktif.cek(angka) && coba < 10);
+      }
+
+      const id = "balon_" + Date.now() + "_" + Math.floor(Math.random()*1000);
+      const warna = balonWarna[Math.floor(Math.random() * balonWarna.length)];
+      const leftPos = Math.random() * 80 + 5;
+      // Makin lama makin cepat naiknya juga
+      const durasiDasar = Math.max(6 - balonRound * 0.25, 3.2);
+      const durasi = durasiDasar + Math.random() * 1.5;
+
+      const el = document.createElement("div");
+      el.className = "balon-item";
+      el.id = id;
+      el.style.left = leftPos + "%";
+      el.style.bottom = "-90px";
+      el.style.animationDuration = durasi + "s";
+      el.innerHTML = `
+        <svg viewBox="0 0 70 88"><ellipse cx="35" cy="35" rx="32" ry="35" fill="${warna}"/><polygon points="30,68 40,68 35,80" fill="${warna}"/></svg>
+        ${angka}
+      `;
+      el.setAttribute("data-angka", angka);
+      el.onclick = () => balonPecah(id, angka);
+      arena.appendChild(el);
+
+      setTimeout(() => {
+        const masih = document.getElementById(id);
+        if (masih) masih.remove();
+      }, durasi * 1000 + 100);
+    }
+
+    function balonPecah(id, angka) {
+      if (balonSelesai) return;
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains("pop")) return;
+
+      const sesuaiAturan = balonKategoriAktif.cek(angka);
+
+      if (sesuaiAturan) {
+        el.classList.add("pop");
+        const rect = el.getBoundingClientRect();
+        const arenaRect = document.getElementById("balonArena").getBoundingClientRect();
+        balonConfetti(rect.left - arenaRect.left + 35, rect.top - arenaRect.top + 40);
+        sfxPop.play();
+        el.style.transform = "scale(1.4)";
+        el.style.opacity = "0";
+        el.style.transition = "0.25s";
+        setTimeout(() => el.remove(), 260);
+
+        balonSkor++;
+        const dot = document.getElementById("balonDot_" + balonTepatCount);
+        if (dot) { dot.classList.add("filled"); dot.innerText = "✓"; }
+        balonTepatCount++;
+
+        if (balonTepatCount >= balonTarget) {
+          balonSelesai = true;
+          if (balonSpawnTimer) { clearInterval(balonSpawnTimer); balonSpawnTimer = null; }
+          updateMathProgress(currentUser, false, 'berhitung_balon');
+          setTimeout(() => {
+            balonRound++;
+            if (balonRound > balonTotalRound) {
+              balonRenderHasil();
+            } else {
+              balonFaseKategori = true;
+              balonRenderPilihKategori();
+            }
+          }, 900);
+        }
+      } else {
+        // Salah kategori — balon cuma mantul, tidak pecah
+        el.classList.add("mantul");
+        sfxBoing.play();
+        setTimeout(() => el.classList.remove("mantul"), 400);
+      }
+    }
+
+    function balonConfetti(x, y) {
+      const arena = document.getElementById("balonArena");
+      if (!arena) return;
+      const warnaList = ["#ff6b6b","#4ecdc4","#ffd93d","#a78bfa","#ff9f43","#6ab04c"];
+      for (let i = 0; i < 14; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti-piece";
+        c.style.left = (x + (Math.random() * 60 - 30)) + "px";
+        c.style.top = y + "px";
+        c.style.background = warnaList[Math.floor(Math.random() * warnaList.length)];
+        c.style.animationDelay = (Math.random() * 0.15) + "s";
+        arena.appendChild(c);
+        setTimeout(() => c.remove(), 1400);
+      }
+    }
+
+    function balonRenderHasil() {
+      if (balonSpawnTimer) { clearInterval(balonSpawnTimer); balonSpawnTimer = null; }
+      updateMathProgress(currentUser, true, 'berhitung_balon');
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="balon-container">
+            <div style="font-size:3rem;">🎉</div>
+            <h2 style="color:#0277bd;">Semua Balon Pecah!</h2>
+            <div style="font-size:1.8rem; margin:10px 0;">⭐ ${balonSkor} balon</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="balonMulai()">🔄 Main Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: BERI MAKAN HEWAN (DRAG & DROP)
+    // ============================================================
+    const makanHewanList = [
+      { hewan: "🐮", nama: "sapi", makanan: "🍎", namaMakanan: "apel" },
+      { hewan: "🐰", nama: "kelinci", makanan: "🥕", namaMakanan: "wortel" },
+      { hewan: "🐵", nama: "monyet", makanan: "🍌", namaMakanan: "pisang" },
+      { hewan: "🐘", nama: "gajah", makanan: "🥜", namaMakanan: "kacang" },
+      { hewan: "🐦", nama: "burung", makanan: "🌾", namaMakanan: "biji" }
+    ];
+
+    let makanRound = 0, makanTotalRound = 12;
+    let makanTarget = null;
+    let makanJumlahTarget = 0;
+    let makanJumlahSudah = 0;
+    let makanSkor = 0;
+    let makanFeedback = "";
+    let makanDragGhost = null;
+    let makanDragId = null;
+
+    function makanMulai() {
+      makanRound = 0; makanSkor = 0;
+      makanSetupRound();
+    }
+
+    function makanSetupRound() {
+      makanTarget = makanHewanList[Math.floor(Math.random() * makanHewanList.length)];
+      makanJumlahTarget = Math.floor(Math.random() * 4) + 2; // 2-5
+      makanJumlahSudah = 0;
+      makanFeedback = "";
+      makanRender();
+      // Ucapkan instruksi via TTS
+      setTimeout(() => {
+        if (typeof speak === 'function') {
+          speak(`Beri ${makanTarget.nama} ${makanJumlahTarget} buah ${makanTarget.namaMakanan}!`);
+        }
+      }, 300);
+    }
+
+    function makanRender() {
+      if (makanRound >= makanTotalRound) { makanRenderHasil(); return; }
+      const t = makanTarget;
+      const dotsHtml = Array(makanJumlahTarget).fill(0).map((_, i) =>
+        `<div class="makan-progress-dot ${i < makanJumlahSudah ? 'filled' : ''}">${i < makanJumlahSudah ? '✓' : ''}</div>`
+      ).join("");
+      const apelHtml = Array(6).fill(0).map((_, i) => {
+        const dipakai = i < makanJumlahSudah;
+        return `<div class="makan-apel ${dipakai ? 'used' : ''}" draggable="true" id="makanApel_${i}"
+                   ondragstart="makanDragStart(event, ${i})" ondragend="makanDragEndEvt(event)">${t.makanan}</div>`;
+      }).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="level-badge"><span>🐮 Beri Makan Hewan — Babak ${makanRound + 1} / ${makanTotalRound}</span></div>
+          <div class="makan-container">
+            <div class="makan-instruksi" onclick="makanUcapkanLagi()" style="cursor:pointer;">
+              🔊 Beri ${t.nama} ${makanJumlahTarget} buah ${t.namaMakanan}!
+            </div>
+            <div class="makan-arena">
+              <div class="makan-sapi" id="makanHewan">${t.hewan}</div>
+              <div class="makan-mulut-target" id="makanMulut"
+                   ondragover="makanDragOver(event)" ondrop="makanDrop(event)" ondragleave="makanDragLeave(event)"></div>
+            </div>
+            <div class="makan-progress-row">${dotsHtml}</div>
+            <div class="makan-feedback ${makanFeedback === 'salah' ? 'salah' : (makanFeedback === 'benar' ? 'benar' : '')}">
+              ${makanFeedback === 'benar' ? '😋 Nyam nyam, enak!' : (makanFeedback === 'salah' ? '🤔 Coba lagi ya!' : '')}
+            </div>
+            <p style="font-size:0.8rem; color:#558b2f; margin-top:10px;">Seret ${t.namaMakanan} ke mulut ${t.nama}!</p>
+            <div class="makan-apel-tray">${apelHtml}</div>
+          </div>
+          <div class="skor-info">⭐ Skor: ${makanSkor}</div>
+        </div>
+      `;
+
+      // Touch support
+      document.querySelectorAll(".makan-apel:not(.used)").forEach((el, i) => {
+        el.addEventListener("touchstart", (e) => makanTouchStart(e, i), { passive: false });
+      });
+    }
+
+    function makanUcapkanLagi() {
+      if (typeof speak === 'function') {
+        speak(`Beri ${makanTarget.nama} ${makanJumlahTarget} buah ${makanTarget.namaMakanan}!`);
+      }
+    }
+
+    // --- Drag mouse ---
+    function makanDragStart(e, idx) {
+      makanDragId = idx;
+      e.currentTarget.classList.add("dragging");
+    }
+    function makanDragEndEvt(e) { e.currentTarget.classList.remove("dragging"); }
+    function makanDragOver(e) { e.preventDefault(); document.getElementById("makanMulut").classList.add("dragover"); }
+    function makanDragLeave(e) { document.getElementById("makanMulut").classList.remove("dragover"); }
+    function makanDrop(e) {
+      e.preventDefault();
+      document.getElementById("makanMulut").classList.remove("dragover");
+      if (makanDragId === null) return;
+      makanProsesSuap();
+      makanDragId = null;
+    }
+
+    // --- Drag touch (HP) ---
+    function makanTouchStart(e, idx) {
+      e.preventDefault();
+      makanDragId = idx;
+      makanDragGhost = document.createElement("div");
+      makanDragGhost.className = "makan-drag-ghost";
+      makanDragGhost.innerText = makanTarget.makanan;
+      document.body.appendChild(makanDragGhost);
+      const t = e.touches[0];
+      makanDragGhost.style.left = t.clientX + "px";
+      makanDragGhost.style.top = t.clientY + "px";
+      document.addEventListener("touchmove", makanTouchMove, { passive: false });
+      document.addEventListener("touchend", makanTouchEnd);
+    }
+    function makanTouchMove(e) {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (makanDragGhost) { makanDragGhost.style.left = t.clientX + "px"; makanDragGhost.style.top = t.clientY + "px"; }
+      const mulut = document.getElementById("makanMulut");
+      if (mulut) {
+        const el = document.elementFromPoint(t.clientX, t.clientY);
+        if (el && el.closest("#makanMulut")) mulut.classList.add("dragover");
+        else mulut.classList.remove("dragover");
+      }
+    }
+    function makanTouchEnd(e) {
+      document.removeEventListener("touchmove", makanTouchMove);
+      document.removeEventListener("touchend", makanTouchEnd);
+      if (makanDragGhost) { makanDragGhost.remove(); makanDragGhost = null; }
+      const mulut = document.getElementById("makanMulut");
+      if (mulut) mulut.classList.remove("dragover");
+      const t = e.changedTouches[0];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      if (el && el.closest("#makanMulut") && makanDragId !== null) {
+        makanProsesSuap();
+      }
+      makanDragId = null;
+    }
+
+    function makanProsesSuap() {
+      if (makanJumlahSudah >= makanJumlahTarget) return;
+      makanJumlahSudah++;
+      makanFeedback = "benar";
+      sfxNyam.play();
+      const hewanEl = document.getElementById("makanHewan");
+      if (hewanEl) hewanEl.classList.add("kunyah");
+
+      if (makanJumlahSudah >= makanJumlahTarget) {
+        makanSkor++;
+        updateMathProgress(currentUser, false, 'berhitung_makan');
+        makanRender();
+        setTimeout(() => {
+          makanRound++;
+          makanSetupRound();
+        }, 1200);
+      } else {
+        makanRender();
+        setTimeout(() => {
+          const h = document.getElementById("makanHewan");
+          if (h) h.classList.remove("kunyah");
+        }, 500);
+      }
+    }
+
+    function makanRenderHasil() {
+      const nilai = Math.round((makanSkor / makanTotalRound) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_makan');
+      const pesan = nilai === 100 ? "🎉 Semua hewan kenyang sempurna!" : (nilai >= 70 ? "🌟 Hebat memberi makan!" : "💪 Yuk coba lagi!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT1TabHtml()}
+          <div class="makan-container">
+            <div style="font-size:3rem;">🐾</div>
+            <h2 style="color:#2e7d32;">Selesai!</h2>
+            <div style="font-size:1.8rem; margin:10px 0;">⭐ ${makanSkor} / ${makanTotalRound}</div>
+            <div style="font-weight:bold; color:#2e7d32;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="makanMulai()">🔄 Main Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    let t2Index = 0, t2Total = 20, t2Skor = 0, t2Soal = null, t2Shaking = false, t2Terisi = false;
+    let t2SubTab = "mesin"; // mesin | timbangan | katak
+
+    function getT2TabHtml() {
+      const tabs = [
+        { id: "mesin",     label: "⚙️ Mesin Bolong" },
+        { id: "timbangan", label: "⚖️ Timbangan Ajaib" },
+        { id: "katak",     label: "🐸 Katak Pelompat" }
+      ];
+      return `<div class="t2-tab-nav">${tabs.map(t =>
+        `<button class="t2-tab-btn ${t2SubTab === t.id ? 'active' : ''}" onclick="t2GantiTab('${t.id}')">${t.label}</button>`
+      ).join("")}</div>`;
+    }
+
+    function t2GantiTab(tabId) {
+      t2SubTab = tabId;
+      if (tabId === "mesin") t2Mulai();
+      else if (tabId === "timbangan") timbMulai();
+      else if (tabId === "katak") katakMulai();
+    }
+
+    function t2Generate() {
+      const tipe = ["+", "-", "×"][Math.floor(Math.random() * 3)];
+      let a, b, hasil;
+      if (tipe === "+") {
+        a = Math.floor(Math.random() * 20) + 1;
+        b = Math.floor(Math.random() * 20) + 1;
+        hasil = a + b;
+      } else if (tipe === "-") {
+        a = Math.floor(Math.random() * 20) + 10;
+        b = Math.floor(Math.random() * a) + 1;
+        hasil = a - b;
+      } else {
+        a = Math.floor(Math.random() * 10) + 1;
+        b = Math.floor(Math.random() * 10) + 1;
+        hasil = a * b;
+      }
+      const bolongPosisi = Math.random() > 0.5 ? "b" : "hasil";
+      const jawabanBenar = bolongPosisi === "b" ? b : hasil;
+      let opsiSet = new Set([jawabanBenar]);
+      while (opsiSet.size < 3) {
+        let off = Math.floor(Math.random() * 5) + 1;
+        let salah = jawabanBenar + (Math.random() > 0.5 ? off : -off);
+        if (salah >= 0) opsiSet.add(salah);
+      }
+      return { a, b, hasil, tipe, bolongPosisi, jawabanBenar, opsi: Array.from(opsiSet).sort(() => Math.random() - 0.5) };
+    }
+
+    function t2Mulai() {
+      t2Index = 0; t2Skor = 0; t2Shaking = false; t2Terisi = false;
+      t2Soal = t2Generate();
+      t2Render();
+    }
+
+    function t2Render() {
+      if (t2Index >= t2Total) { t2RenderHasil(); return; }
+      const s = t2Soal;
+      const bNode = s.bolongPosisi === "b"
+        ? `<span class="t2-bolong ${t2Terisi ? 'filled' : ''} ${t2Shaking ? 'shake-red' : ''}" id="t2bolong">${t2Terisi ? s.jawabanBenar : '?'}</span>`
+        : `${s.b}`;
+      const hasilNode = s.bolongPosisi === "hasil"
+        ? `<span class="t2-bolong ${t2Terisi ? 'filled' : ''} ${t2Shaking ? 'shake-red' : ''}" id="t2bolong">${t2Terisi ? s.jawabanBenar : '?'}</span>`
+        : `${s.hasil}`;
+      const persamaanHtml = `${s.a} ${s.tipe} ${bNode} = ${hasilNode}`;
+      const rodaHtml = s.opsi.map(n => `<div class="t2-rodagigi" onclick="t2Jawab(${n})">⚙️${n}</div>`).join("");
+      const progresPersen = Math.round((t2Index / t2Total) * 100);
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="level-badge"><span>⚙️ Mesin Angka Bolong — Soal ${t2Index + 1} / ${t2Total}</span></div>
+          <div class="t2-container">
+            <div class="t2-mesin">
+              <div class="t2-asap ${t2Terisi ? 'show' : ''}">💨</div>
+              <div class="t2-persamaan">${persamaanHtml}</div>
+            </div>
+            <p style="text-align:center; color:#8B5E3C; font-weight:bold; margin:10px 0;">Pasang roda gigi yang pas ke mesin!</p>
+            <div class="t2-rodagigi-row">${rodaHtml}</div>
+            <div class="t2-track-wrap">
+              <p style="text-align:center; font-size:0.85rem; color:#8B5E3C; margin-bottom:6px; font-weight:bold;">🏁 Balapan Mobil</p>
+              <div class="t2-track">
+                <div class="t2-track-fill" style="width:${progresPersen}%;"></div>
+                <div class="t2-mobil" style="left:${progresPersen}%;">🏎️</div>
+              </div>
+            </div>
+          </div>
+          <div class="skor-info">⭐ Benar: ${t2Skor} dari ${t2Index} soal</div>
+        </div>
+      `;
+    }
+
+    function t2Jawab(pilih) {
+      if (t2Shaking || t2Terisi) return;
+      if (pilih === t2Soal.jawabanBenar) {
+        t2Terisi = true;
+        t2Skor++;
+        sfxBenarUmum.play();
+        updateMathProgress(currentUser, false, 'berhitung_mesin');
+        t2Render();
+        setTimeout(() => {
+          t2Index++;
+          t2Soal = t2Generate();
+          t2Terisi = false;
+          t2Render();
+        }, 900);
+      } else {
+        t2Shaking = true;
+        sfxSalahUmum.play();
+        t2Render();
+        setTimeout(() => { t2Shaking = false; t2Render(); }, 600);
+      }
+    }
+
+    function t2RenderHasil() {
+      const nilai = Math.round((t2Skor / t2Total) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_mesin');
+      const pesan = nilai === 100 ? "🎉 Mesin jalan sempurna!" : (nilai >= 70 ? "🌟 Hampir sempurna!" : "💪 Latihan terus ya!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="t2-container" style="text-align:center;">
+            <div style="font-size:3rem;">🏁</div>
+            <h2 style="color:#8B5E3C;">Garis Finish!</h2>
+            <div style="font-size:2rem; margin:10px 0;">${t2Skor} / ${t2Total}</div>
+            <div style="font-weight:bold; color:#8B5E3C;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="t2Mulai()">🔄 Balapan Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: TIMBANGAN AJAIB
+    // ============================================================
+    let timbIndex = 0, timbTotal = 15, timbSkor = 0, timbSoal = null;
+    let timbMiring = ""; // "" | "kiri" | "kanan"
+    let timbTerjawab = false;
+
+    function timbGenerate() {
+      const a = Math.floor(Math.random() * 15) + 1;
+      const b = Math.floor(Math.random() * 15) + 1;
+      const jawabanBenar = a + b;
+      let opsiSet = new Set([jawabanBenar]);
+      while (opsiSet.size < 3) {
+        let off = Math.floor(Math.random() * 5) + 1;
+        let salah = jawabanBenar + (Math.random() > 0.5 ? off : -off);
+        if (salah >= 1) opsiSet.add(salah);
+      }
+      return { a, b, jawabanBenar, opsi: Array.from(opsiSet).sort(() => Math.random() - 0.5) };
+    }
+
+    function timbMulai() {
+      timbIndex = 0; timbSkor = 0; timbMiring = ""; timbTerjawab = false;
+      timbSoal = timbGenerate();
+      timbRender();
+    }
+
+    function timbRender() {
+      if (timbIndex >= timbTotal) { timbRenderHasil(); return; }
+      const s = timbSoal;
+      const batangClass = timbMiring === "kiri" ? "miring-kiri" : (timbMiring === "kanan" ? "miring-kanan" : "");
+      const balokHtml = s.opsi.map(n =>
+        `<button class="timb-balok" onclick="timbJawab(${n})">${n}</button>`
+      ).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="level-badge"><span>⚖️ Timbangan Ajaib — Soal ${timbIndex + 1} / ${timbTotal}</span></div>
+          <div class="timb-container">
+            <div class="timb-soal">Seimbangkan timbangannya!</div>
+            <div class="timb-rangka">
+              <div class="timb-tiang"></div>
+              <div class="timb-alas"></div>
+              <div class="timb-batang ${batangClass}">
+                <div class="timb-piring kiri">
+                  <div class="timb-tali"></div>
+                  <div class="timb-mangkuk">${s.a} + ${s.b}</div>
+                </div>
+                <div class="timb-piring kanan">
+                  <div class="timb-tali"></div>
+                  <div class="timb-mangkuk">?</div>
+                </div>
+              </div>
+            </div>
+            <p style="color:#8B5E3C; font-weight:bold; margin-bottom:6px;">Tarik angka yang pas ke sisi kanan!</p>
+            <div class="timb-balok-row">${balokHtml}</div>
+            ${timbMiring ? `<div class="timb-alarm-text">🚨 Tet-tot! Timbangan belum seimbang!</div>` : ''}
+          </div>
+          <div class="skor-info">⭐ Benar: ${timbSkor} dari ${timbIndex} soal</div>
+        </div>
+      `;
+    }
+
+    function timbJawab(pilih) {
+      if (timbTerjawab) return;
+      if (pilih === timbSoal.jawabanBenar) {
+        timbTerjawab = true;
+        timbSkor++;
+        timbMiring = "";
+        sfxBenarUmum.play();
+        updateMathProgress(currentUser, false, 'berhitung_timbangan');
+        timbRender();
+        setTimeout(() => {
+          timbIndex++;
+          timbSoal = timbGenerate();
+          timbTerjawab = false;
+          timbRender();
+        }, 800);
+      } else {
+        timbMiring = pilih < timbSoal.jawabanBenar ? "kanan" : "kiri";
+        sfxAlarm.play();
+        timbRender();
+        setTimeout(() => { timbMiring = ""; timbRender(); }, 700);
+      }
+    }
+
+    function timbRenderHasil() {
+      const nilai = Math.round((timbSkor / timbTotal) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_timbangan');
+      const pesan = nilai === 100 ? "🎉 Semua seimbang sempurna!" : (nilai >= 70 ? "🌟 Hampir seimbang semua!" : "💪 Latihan lagi yuk!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="timb-container">
+            <div style="font-size:3rem;">⚖️</div>
+            <h2 style="color:#c25d00;">Seimbang!</h2>
+            <div style="font-size:2rem; margin:10px 0;">${timbSkor} / ${timbTotal}</div>
+            <div style="font-weight:bold; color:#c25d00;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="timbMulai()">🔄 Main Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: KATAK PELOMPAT (BELAJAR KELIPATAN)
+    // ============================================================
+    let katakRound = 0, katakTotalRound = 12;
+    let katakSkor = 0;
+    let katakKelipatan = 3;
+    let katakBatuList = [];
+    let katakNextIndex = 0;
+    let katakSelesai = false;
+
+    function katakMulai() {
+      katakRound = 0; katakSkor = 0;
+      katakSetupRound();
+    }
+
+    function katakSetupRound() {
+      katakKelipatan = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+      const jumlahBatuBenar = 3;
+      katakBatuList = [];
+      // Batu kelipatan yang benar
+      for (let i = 1; i <= jumlahBatuBenar; i++) katakBatuList.push(katakKelipatan * i);
+      // Tambah beberapa batu jebakan (bukan kelipatan)
+      let jebakanCount = 3;
+      while (jebakanCount > 0) {
+        let kandidat = Math.floor(Math.random() * (katakKelipatan * jumlahBatuBenar)) + 1;
+        if (kandidat % katakKelipatan !== 0 && !katakBatuList.includes(kandidat)) {
+          katakBatuList.push(kandidat);
+          jebakanCount--;
+        }
+      }
+      katakBatuList.sort(() => Math.random() - 0.5);
+      katakNextIndex = 0;
+      katakSelesai = false;
+      katakRender();
+      setTimeout(() => {
+        if (typeof speak === 'function') speak(`Lompat di kelipatan ${katakKelipatan}!`);
+      }, 300);
+    }
+
+    function katakRender() {
+      if (katakRound >= katakTotalRound) { katakRenderHasil(); return; }
+      const targetList = [];
+      for (let i = 1; i <= 3; i++) targetList.push(katakKelipatan * i);
+
+      const batuHtml = katakBatuList.map((n, i) => {
+        const sudahDilewati = targetList.slice(0, katakNextIndex).includes(n);
+        return `<div class="katak-batu ${sudahDilewati ? 'dilewati' : ''}" id="katakBatu_${i}" onclick="katakLompat(${n}, ${i})">${n}</div>`;
+      }).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="level-badge"><span>🐸 Katak Pelompat — Babak ${katakRound + 1} / ${katakTotalRound}</span></div>
+          <div class="katak-container">
+            <div class="katak-misi" onclick="katakUcapkanLagi()" style="cursor:pointer;">
+              🔊 Lompat di kelipatan ${katakKelipatan}! Berikutnya: <b>${targetList[katakNextIndex] ?? '-'}</b>
+            </div>
+            <div class="katak-sungai">
+              <div class="katak-emoji" id="katakEmoji">🐸</div>
+            </div>
+            <div class="katak-batu-row">${batuHtml}</div>
+          </div>
+          <div class="skor-info">⭐ Skor: ${katakSkor}</div>
+        </div>
+      `;
+    }
+
+    function katakUcapkanLagi() {
+      if (typeof speak === 'function') speak(`Lompat di kelipatan ${katakKelipatan}!`);
+    }
+
+    function katakLompat(angka, idx) {
+      if (katakSelesai) return;
+      const targetList = [];
+      for (let i = 1; i <= 3; i++) targetList.push(katakKelipatan * i);
+      const targetSekarang = targetList[katakNextIndex];
+
+      if (angka === targetSekarang) {
+        sfxKatak.play();
+        katakNextIndex++;
+        katakSkor++;
+        if (katakNextIndex >= targetList.length) {
+          katakSelesai = true;
+          updateMathProgress(currentUser, false, 'berhitung_katak');
+          setTimeout(() => {
+            katakRound++;
+            if (katakRound >= katakTotalRound) katakRenderHasil();
+            else katakSetupRound();
+          }, 800);
+        } else {
+          katakRender();
+        }
+      } else {
+        // Salah — katak nyebur
+        sfxByur.play();
+        const el = document.getElementById("katakEmoji");
+        if (el) {
+          el.classList.add("katak-nyebur");
+          setTimeout(() => el.classList.remove("katak-nyebur"), 500);
+        }
+        const batuEl = document.getElementById("katakBatu_" + idx);
+        if (batuEl) {
+          batuEl.style.transition = "0.3s";
+          batuEl.style.transform = "scale(0.85)";
+          setTimeout(() => { batuEl.style.transform = "scale(1)"; }, 300);
+        }
+      }
+    }
+
+    function katakRenderHasil() {
+      const nilai = Math.round((katakSkor / (katakTotalRound * 3)) * 100);
+      if (nilai >= 90) updateMathProgress(currentUser, true, 'berhitung_katak');
+      const pesan = nilai >= 90 ? "🎉 Katak menyeberang sempurna!" : (nilai >= 60 ? "🌟 Hampir sampai seberang!" : "💪 Yuk coba lagi!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT2TabHtml()}
+          <div class="katak-container">
+            <div style="font-size:3rem;">🐸🎉</div>
+            <h2 style="color:#01579b;">Sampai Seberang!</h2>
+            <div style="font-size:1.8rem; margin:10px 0;">⭐ ${katakSkor} lompatan</div>
+            <div style="font-weight:bold; color:#01579b;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="katakMulai()">🔄 Main Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    const t3BarangList = [
+      { nama: "Sepatu Sneakers", emoji: "👟" }, { nama: "Tas Ransel", emoji: "🎒" },
+      { nama: "Jam Tangan", emoji: "⌚" }, { nama: "Headset", emoji: "🎧" },
+      { nama: "Buku Novel", emoji: "📘" }, { nama: "Kaos Polos", emoji: "👕" },
+      { nama: "Topi", emoji: "🧢" }, { nama: "Kacamata", emoji: "🕶️" },
+      { nama: "Bola Basket", emoji: "🏀" }, { nama: "Power Bank", emoji: "🔋" }
+    ];
+    const t3TipsList = [
+      "💡 Tips: Selalu hitung dulu diskonnya sebelum belanja, biar gak kaget pas di kasir!",
+      "💡 Tips: Sisihkan sebagian uang jajanmu untuk ditabung, walau sedikit tapi rutin.",
+      "💡 Tips: Bandingkan harga di beberapa toko sebelum membeli barang yang mahal.",
+      "💡 Tips: Diskon besar belum tentu hemat kalau barangnya tidak kamu butuhkan.",
+      "💡 Tips: Catat pengeluaranmu supaya tahu ke mana uang jajan biasanya habis.",
+      "💡 Tips: Sebelum beli, tanya ke diri sendiri — apakah ini kebutuhan atau cuma keinginan?"
+    ];
+
+    let t3Index = 0, t3Total = 20, t3Skor = 0, t3Soal = null, t3Terjawab = false, t3Shaking = false;
+    let t3SubTab = "kasir"; // kasir | brankas | kafe
+
+    function getT3TabHtml() {
+      const tabs = [
+        { id: "kasir",   label: "💼 Simulasi Kasir" },
+        { id: "brankas", label: "🔐 Brankas Detektif" },
+        { id: "kafe",    label: "☕ Manajer Kafe" }
+      ];
+      return `<div class="t3-tab-nav">${tabs.map(t =>
+        `<button class="t3-tab-btn ${t3SubTab === t.id ? 'active' : ''}" onclick="t3GantiTab('${t.id}')">${t.label}</button>`
+      ).join("")}</div>`;
+    }
+
+    function t3GantiTab(tabId) {
+      t3SubTab = tabId;
+      if (tabId === "kasir") t3Mulai();
+      else if (tabId === "brankas") brankasMulai();
+      else if (tabId === "kafe") kafeMulai();
+    }
+
+    function t3Generate() {
+      const barang = t3BarangList[Math.floor(Math.random() * t3BarangList.length)];
+      const hargaRibuan = (Math.floor(Math.random() * 38) + 5) * 5;
+      const harga = hargaRibuan * 1000;
+      const tipeSoal = Math.random() > 0.5 ? "diskon" : "kembalian";
+      let pertanyaan, jawabanBenar, struk;
+
+      if (tipeSoal === "diskon") {
+        const diskonPersen = [10, 15, 20, 25, 30, 50][Math.floor(Math.random() * 6)];
+        const potongan = Math.round(harga * diskonPersen / 100);
+        const bayar = harga - potongan;
+        jawabanBenar = bayar;
+        pertanyaan = `Harga ${barang.nama} ini Rp${formatRupiah(harga)}, lagi diskon ${diskonPersen}%. Berapa yang harus kamu bayar?`;
+        struk = { judul: "STRUK BELANJA", barang: `${barang.emoji} ${barang.nama}`, lines: [
+          ["Harga Awal", "Rp" + formatRupiah(harga)],
+          ["Diskon " + diskonPersen + "%", "-Rp" + formatRupiah(potongan)]
+        ], total: bayar };
+      } else {
+        const uangBayar = (Math.ceil(harga / 50000) + Math.floor(Math.random()*2)) * 50000;
+        const kembalian = uangBayar - harga;
+        jawabanBenar = kembalian;
+        pertanyaan = `${barang.nama} harganya Rp${formatRupiah(harga)}. Kamu bayar pakai uang Rp${formatRupiah(uangBayar)}. Berapa kembaliannya?`;
+        struk = { judul: "STRUK BELANJA", barang: `${barang.emoji} ${barang.nama}`, lines: [
+          ["Total Belanja", "Rp" + formatRupiah(harga)],
+          ["Uang Dibayar", "Rp" + formatRupiah(uangBayar)]
+        ], total: kembalian, totalLabel: "Kembalian" };
+      }
+
+      let opsiSet = new Set([jawabanBenar]);
+      while (opsiSet.size < 3) {
+        let off = (Math.floor(Math.random() * 4) + 1) * 5000;
+        let salah = jawabanBenar + (Math.random() > 0.5 ? off : -off);
+        if (salah >= 0) opsiSet.add(salah);
+      }
+      return { barang, pertanyaan, jawabanBenar, struk, opsi: Array.from(opsiSet).sort(() => Math.random() - 0.5) };
+    }
+
+    function formatRupiah(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function t3Mulai() {
+      t3Index = 0; t3Skor = 0; t3Terjawab = false; t3Shaking = false;
+      t3Soal = t3Generate();
+      t3Render();
+    }
+
+    function t3Render() {
+      if (t3Index >= t3Total) { t3RenderHasil(); return; }
+      const s = t3Soal;
+      const strukLinesHtml = s.struk.lines.map(([label, val]) =>
+        `<div class="t3-struk-line"><span>${label}</span><span>${val}</span></div>`
+      ).join("");
+      const pilihanHtml = s.opsi.map(n =>
+        `<button class="t3-kasir-btn ${t3Shaking === n ? 'shake-red' : ''}" onclick="t3Jawab(${n})">Rp${formatRupiah(n)}</button>`
+      ).join("");
+      const tip = t3TipsList[Math.floor(Math.random() * t3TipsList.length)];
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="level-badge"><span>💼 Simulasi Kasir — Soal ${t3Index + 1} / ${t3Total}</span></div>
+          <div class="t3-container">
+            <div class="t3-struk">
+              <div class="t3-struk-judul">🧾 ${s.struk.judul}</div>
+              <div class="t3-struk-barang">${s.barang.emoji} ${s.barang.nama}</div>
+              ${strukLinesHtml}
+              <div class="t3-struk-total"><span>${s.struk.totalLabel || 'Total Bayar'}</span><span>???</span></div>
+            </div>
+            <div class="t3-cerita">${s.pertanyaan}</div>
+            <div class="t3-kasir-row">${pilihanHtml}</div>
+            <div class="t3-uang-tebar" id="t3UangTebar"></div>
+            <div class="t3-tips">${tip}</div>
+          </div>
+          <div class="skor-info">⭐ Benar: ${t3Skor} dari ${t3Index} soal</div>
+        </div>
+      `;
+    }
+
+    function t3Jawab(pilih) {
+      if (t3Terjawab || t3Shaking) return;
+      if (pilih === t3Soal.jawabanBenar) {
+        t3Terjawab = true;
+        t3Skor++;
+        sfxKaching.play();
+        updateMathProgress(currentUser, false, 'berhitung_kasir');
+        document.getElementById("t3UangTebar").innerHTML = "💵💰💸💰💵";
+        setTimeout(() => {
+          t3Index++;
+          t3Soal = t3Generate();
+          t3Terjawab = false;
+          t3Render();
+        }, 1000);
+      } else {
+        t3Shaking = pilih;
+        sfxSalahUmum.play();
+        t3Render();
+        setTimeout(() => { t3Shaking = false; t3Render(); }, 600);
+      }
+    }
+
+    function t3RenderHasil() {
+      const nilai = Math.round((t3Skor / t3Total) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_kasir');
+      const pesan = nilai === 100 ? "🎉 Kasir handal, sempurna!" : (nilai >= 70 ? "🌟 Pengelolaan uangmu oke!" : "💪 Yuk latihan hitung lagi!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="t3-container" style="text-align:center;">
+            <div style="font-size:3rem;">🧾</div>
+            <h2 style="color:#c25d00;">Toko Tutup!</h2>
+            <div style="font-size:2rem; margin:10px 0;">${t3Skor} / ${t3Total}</div>
+            <div style="font-weight:bold; color:#c25d00;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="t3Mulai()">🔄 Belanja Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: BRANKAS DETEKTIF (POLA DERET ANGKA)
+    // ============================================================
+    const brankasPolaList = [
+      { deret: [2, 4, 8, 16], lanjut: 32, petunjuk: "Setiap angka dikali 2" },
+      { deret: [1, 3, 5, 7], lanjut: 9, petunjuk: "Bertambah 2 setiap langkah" },
+      { deret: [3, 6, 9, 12], lanjut: 15, petunjuk: "Kelipatan 3" },
+      { deret: [1, 4, 9, 16], lanjut: 25, petunjuk: "Kuadrat dari 1, 2, 3, 4..." },
+      { deret: [5, 10, 15, 20], lanjut: 25, petunjuk: "Kelipatan 5" },
+      { deret: [1, 2, 4, 7], lanjut: 11, petunjuk: "Selisihnya bertambah 1, 2, 3..." },
+      { deret: [100, 90, 80, 70], lanjut: 60, petunjuk: "Berkurang 10 setiap langkah" },
+      { deret: [2, 6, 18, 54], lanjut: 162, petunjuk: "Setiap angka dikali 3" },
+      { deret: [1, 1, 2, 3, 5], lanjut: 8, petunjuk: "Tiap angka = jumlah dua angka sebelumnya (Fibonacci)" },
+      { deret: [50, 45, 40, 35], lanjut: 30, petunjuk: "Berkurang 5 setiap langkah" }
+    ];
+
+    let brankasRound = 0, brankasTotalRound = 12;
+    let brankasSkor = 0;
+    let brankasSoal = null;
+    let brankasInput = "";
+    let brankasShake = false;
+    let brankasTerbuka = false;
+
+    function brankasMulai() {
+      brankasRound = 0; brankasSkor = 0;
+      brankasSetupRound();
+    }
+
+    function brankasSetupRound() {
+      brankasSoal = brankasPolaList[Math.floor(Math.random() * brankasPolaList.length)];
+      brankasInput = "";
+      brankasShake = false;
+      brankasTerbuka = false;
+      brankasRender();
+    }
+
+    function brankasRender() {
+      if (brankasRound >= brankasTotalRound) { brankasRenderHasil(); return; }
+      const s = brankasSoal;
+      const deretText = s.deret.join(", ") + ", ___";
+      const keypadHtml = [1,2,3,4,5,6,7,8,9].map(n =>
+        `<button class="brankas-key" onclick="brankasKetik('${n}')">${n}</button>`
+      ).join("") + `
+        <button class="brankas-key aksi" onclick="brankasHapus()">⌫</button>
+        <button class="brankas-key" onclick="brankasKetik('0')">0</button>
+        <button class="brankas-key konfirm" onclick="brankasKonfirm()">✔</button>
+      `;
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="level-badge"><span>🔐 Brankas Detektif — Babak ${brankasRound + 1} / ${brankasTotalRound}</span></div>
+          <div class="brankas-container">
+            <div class="brankas-pintu">
+              <div class="brankas-deret">${deretText}</div>
+              <div class="brankas-petunjuk">💡 Petunjuk: ${s.petunjuk}</div>
+              <div class="brankas-keypad-display ${brankasShake ? 'brankas-shake' : ''}">${brankasInput || '_'}</div>
+              <div class="brankas-keypad">${keypadHtml}</div>
+            </div>
+          </div>
+          <div class="skor-info" style="color:#cfd8dc;">⭐ Brankas terbuka: ${brankasSkor}</div>
+        </div>
+      `;
+    }
+
+    function brankasKetik(digit) {
+      if (brankasInput.length >= 5) return;
+      brankasInput += digit;
+      brankasRender();
+    }
+    function brankasHapus() {
+      brankasInput = brankasInput.slice(0, -1);
+      brankasRender();
+    }
+    function brankasKonfirm() {
+      if (brankasInput === "") return;
+      if (parseInt(brankasInput) === brankasSoal.lanjut) {
+        brankasSkor++;
+        brankasTerbuka = true;
+        sfxKaching.play();
+        updateMathProgress(currentUser, false, 'berhitung_brankas');
+        brankasRenderTerbuka();
+        setTimeout(() => {
+          brankasRound++;
+          brankasSetupRound();
+        }, 1300);
+      } else {
+        brankasShake = true;
+        sfxSalahUmum.play();
+        brankasRender();
+        setTimeout(() => { brankasShake = false; brankasInput = ""; brankasRender(); }, 600);
+      }
+    }
+
+    function brankasRenderTerbuka() {
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="brankas-container">
+            <div class="brankas-harta">🏆💰✨</div>
+            <h2 style="color:#ffd966;">Brankas Terbuka!</h2>
+            <p style="color:#cfd8dc;">Jawaban yang benar: ${brankasSoal.lanjut}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function brankasRenderHasil() {
+      const nilai = Math.round((brankasSkor / brankasTotalRound) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_brankas');
+      const pesan = nilai === 100 ? "🎉 Detektif ulung, semua terbongkar!" : (nilai >= 70 ? "🌟 Insting detektifmu tajam!" : "💪 Asah lagi pola berpikirmu!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="brankas-container">
+            <div style="font-size:3rem;">🕵️</div>
+            <h2 style="color:#ffd966;">Misi Selesai!</h2>
+            <div style="font-size:1.8rem; color:white; margin:10px 0;">${brankasSkor} / ${brankasTotalRound} brankas</div>
+            <div style="font-weight:bold; color:#ffd966;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="brankasMulai()">🔄 Misi Baru</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SUB-MODE: MANAJER KAFE
+    // ============================================================
+    const kafeMenuList = [
+      { nama: "Susu", harga: 15000, emoji: "🥛" },
+      { nama: "Roti", harga: 10000, emoji: "🍞" },
+      { nama: "Kopi", harga: 12000, emoji: "☕" },
+      { nama: "Teh", harga: 8000, emoji: "🍵" },
+      { nama: "Donat", harga: 9000, emoji: "🍩" },
+      { nama: "Kue", harga: 13000, emoji: "🍰" },
+      { nama: "Jus Jeruk", harga: 11000, emoji: "🍊" },
+      { nama: "Sandwich", harga: 18000, emoji: "🥪" }
+    ];
+
+    let kafeRound = 0, kafeTotalRound = 15;
+    let kafeSkor = 0;
+    let kafeSoal = null;
+    let kafeInput = "";
+    let kafeShake = false;
+
+    function kafeMulai() {
+      kafeRound = 0; kafeSkor = 0;
+      kafeSetupRound();
+    }
+
+    function kafeSetupRound() {
+      // Pilih 2-3 item belanjaan acak
+      const jumlahItem = Math.floor(Math.random() * 2) + 2;
+      let itemDibeli = [];
+      let menuShuffled = [...kafeMenuList].sort(() => Math.random() - 0.5).slice(0, jumlahItem);
+      let totalBelanja = 0;
+      menuShuffled.forEach(m => {
+        const qty = Math.floor(Math.random() * 2) + 1;
+        itemDibeli.push({ ...m, qty });
+        totalBelanja += m.harga * qty;
+      });
+
+      // Uang yang dipegang harus cukup, dibuat kelipatan 5rb, lebih besar dari total belanja
+      const lebih = (Math.floor(Math.random() * 4) + 1) * 5000;
+      const uangPunya = Math.ceil(totalBelanja / 5000) * 5000 + lebih;
+      const sisaUang = uangPunya - totalBelanja;
+
+      kafeSoal = { itemDibeli, totalBelanja, uangPunya, sisaUang };
+      kafeInput = "";
+      kafeShake = false;
+      kafeRender();
+    }
+
+    function kafeRender() {
+      if (kafeRound >= kafeTotalRound) { kafeRenderHasil(); return; }
+      const s = kafeSoal;
+      const menuHtml = kafeMenuList.map(m =>
+        `<div class="kafe-menu-item"><span>${m.emoji} ${m.nama}</span><span>Rp${formatRupiah(m.harga)}</span></div>`
+      ).join("");
+      const belanjaText = s.itemDibeli.map(it => `${it.qty} ${it.nama}`).join(" dan ");
+      const ceritaText = `Uangmu Rp${formatRupiah(s.uangPunya)}. Kamu butuh ${belanjaText}. Sisa uangmu berapa?`;
+
+      const keypadHtml = [1,2,3,4,5,6,7,8,9].map(n =>
+        `<button class="kafe-key" onclick="kafeKetik('${n}')">${n}</button>`
+      ).join("") + `
+        <button class="kafe-key aksi" onclick="kafeHapus()">⌫</button>
+        <button class="kafe-key" onclick="kafeKetik('0')">0</button>
+        <button class="kafe-key konfirm" onclick="kafeKonfirm()">✔</button>
+      `;
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="level-badge"><span>☕ Manajer Kafe — Babak ${kafeRound + 1} / ${kafeTotalRound}</span></div>
+          <div class="kafe-container">
+            <div class="kafe-papan-menu">
+              <div style="text-align:center; font-weight:bold; color:#4e342e; margin-bottom:8px;">📋 Daftar Menu Kafe</div>
+              ${menuHtml}
+            </div>
+            <div class="kafe-cerita">${ceritaText}</div>
+            <div class="kafe-kasir-mesin">
+              <div class="kafe-kasir-display ${kafeShake ? 'kafe-shake' : ''}">Rp${kafeInput || '0'}</div>
+              <div class="kafe-keypad">${keypadHtml}</div>
+            </div>
+            <div class="kafe-uang-tebar" id="kafeUangTebar"></div>
+          </div>
+          <div class="skor-info">⭐ Benar: ${kafeSkor} dari ${kafeRound} soal</div>
+        </div>
+      `;
+    }
+
+    function kafeKetik(digit) {
+      if (kafeInput.length >= 7) return;
+      kafeInput += digit;
+      kafeRender();
+    }
+    function kafeHapus() {
+      kafeInput = kafeInput.slice(0, -1);
+      kafeRender();
+    }
+    function kafeKonfirm() {
+      if (kafeInput === "") return;
+      if (parseInt(kafeInput) === kafeSoal.sisaUang) {
+        kafeSkor++;
+        sfxKaching.play();
+        updateMathProgress(currentUser, false, 'berhitung_kafe');
+        document.getElementById("kafeUangTebar").innerHTML = "💵💰💸💰💵";
+        setTimeout(() => {
+          kafeRound++;
+          kafeSetupRound();
+        }, 1100);
+      } else {
+        kafeShake = true;
+        sfxSalahUmum.play();
+        kafeRender();
+        setTimeout(() => { kafeShake = false; kafeInput = ""; kafeRender(); }, 600);
+      }
+    }
+
+    function kafeRenderHasil() {
+      const nilai = Math.round((kafeSkor / kafeTotalRound) * 100);
+      if (nilai === 100) updateMathProgress(currentUser, true, 'berhitung_kafe');
+      const pesan = nilai === 100 ? "🎉 Manajer kafe handal, sempurna!" : (nilai >= 70 ? "🌟 Pengelolaan kasmu rapi!" : "💪 Yuk hitung lebih teliti lagi!");
+      document.getElementById("mainContent").innerHTML = `
+        <div class="math-container">
+          <button class="back-btn-menu" onclick="goToDashboard()">← Kembali</button>
+          ${getT3TabHtml()}
+          <div class="kafe-container" style="text-align:center;">
+            <div style="font-size:3rem;">☕</div>
+            <h2 style="color:#4e342e;">Kafe Tutup!</h2>
+            <div style="font-size:1.8rem; margin:10px 0;">${kafeSkor} / ${kafeTotalRound}</div>
+            <div style="font-weight:bold; color:#4e342e;">${pesan}</div>
+            <div class="nav-row"><button class="nav-btn next" onclick="kafeMulai()">🔄 Buka Lagi</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function goToDashboard() { window.location.href = "dashboard.html"; }
+
+
+    function mulaiSesuaiUmur() {
+      if (umurSiswa >= 5 && umurSiswa <= 7) {
+        t1SubTab = "tangkap";
+        t1Mulai();
+      } else if (umurSiswa >= 8 && umurSiswa <= 12) {
+        t2SubTab = "mesin";
+        t2Mulai();
+      } else {
+        t3SubTab = "kasir";
+        t3Mulai();
+      }
+    }
+
+    window.goToDashboard = goToDashboard;
+    window.t1Jawab = t1Jawab;
+    window.t1Mulai = t1Mulai;
+    window.t1GantiTab = t1GantiTab;
+    window.balonMulai = balonMulai;
+    window.balonPecah = balonPecah;
+    window.balonPilihKategori = balonPilihKategori;
+    window.makanMulai = makanMulai;
+    window.makanDragStart = makanDragStart;
+    window.makanDragEndEvt = makanDragEndEvt;
+    window.makanDragOver = makanDragOver;
+    window.makanDragLeave = makanDragLeave;
+    window.makanDrop = makanDrop;
+    window.makanUcapkanLagi = makanUcapkanLagi;
+    window.t2Jawab = t2Jawab;
+    window.t2Mulai = t2Mulai;
+    window.t2GantiTab = t2GantiTab;
+    window.timbMulai = timbMulai;
+    window.timbJawab = timbJawab;
+    window.katakMulai = katakMulai;
+    window.katakLompat = katakLompat;
+    window.katakUcapkanLagi = katakUcapkanLagi;
+    window.t3Jawab = t3Jawab;
+    window.t3Mulai = t3Mulai;
+    window.t3GantiTab = t3GantiTab;
+    window.brankasMulai = brankasMulai;
+    window.brankasKetik = brankasKetik;
+    window.brankasHapus = brankasHapus;
+    window.brankasKonfirm = brankasKonfirm;
+    window.kafeMulai = kafeMulai;
+    window.kafeKetik = kafeKetik;
+    window.kafeHapus = kafeHapus;
+    window.kafeKonfirm = kafeKonfirm;
+
+    mulaiSesuaiUmur();
+</script>
+</body>
+</html>

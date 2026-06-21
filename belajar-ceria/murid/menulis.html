@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Menulis | Belajar Ceria</title>
+  <link rel="stylesheet" href="../assets/style-umum.css">
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <script src="../js/data.js"></script>
+  <style>
+    .mode-selector {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      background: #ffefcf;
+      border: 2px solid #ffb347;
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #c25d00;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #ffb347;
+      color: white;
+    }
+    .type-selector {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .type-btn {
+      background: #ffefcf;
+      border: 2px solid #ffb347;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #c25d00;
+    }
+    .type-btn.active {
+      background: #ffb347;
+      color: white;
+    }
+    .char-selector, .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 15px 0;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .char-btn {
+      background: #ffefcf;
+      border: 2px solid #ffb347;
+      border-radius: 35px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #c25d00;
+      min-width: 45px;
+    }
+    .char-btn.active {
+      background: #ffb347;
+      color: white;
+    }
+    .word-btn {
+      background: #e8f5e9;
+      border: 2px solid #a5d6a7;
+      border-radius: 35px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .word-btn.active {
+      background: #4caf50;
+      color: white;
+      border-color: #2e7d32;
+    }
+    .word-display {
+      text-align: center;
+      font-size: 1.3rem;
+      background: #fff3e0;
+      padding: 12px;
+      border-radius: 35px;
+      margin: 15px 0;
+      color: #c25d00;
+      font-weight: bold;
+    }
+    
+    /* Wrapper Kanvas */
+    .canvas-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+      width: 100%;
+    }
+    
+    /* Base style canvas */
+    canvas {
+      background: #fffef7;
+      border-radius: 30px;
+      box-shadow: inset 0 0 0 3px #ffe0aa, 0 5px 15px rgba(0,0,0,0.1);
+      cursor: crosshair;
+      touch-action: none;
+      width: 100%;
+      height: auto;
+      transition: all 0.3s ease; /* Transisi halus saat ganti mode */
+    }
+
+    /* 🔥 STRATEGI LANDSCAPE DINAMIS VIA CSS */
+    /* Mode Huruf & Angka: Agak kotak karena cuma 1 karakter */
+    canvas.canvas-kotak {
+      max-width: 450px;
+      aspect-ratio: 4/3;
+    }
+    /* Mode Kata & Kalimat: Berubah jadi LANDSCAPE melebar panjang */
+    canvas.canvas-lebar {
+      max-width: 650px;
+      aspect-ratio: 2.8/1; /* Super lebar kesamping, anti-sempit! */
+    }
+    
+    /* Responsive untuk HP */
+    @media (max-width: 768px) {
+      canvas.canvas-kotak { max-width: 90%; }
+      canvas.canvas-lebar { max-width: 95%; }
+    }
+    @media (max-width: 480px) {
+      canvas { border-radius: 20px; }
+      .mode-btn { padding: 6px 12px; font-size: 0.8rem; }
+      .char-btn, .word-btn { padding: 4px 10px; font-size: 0.8rem; }
+    }
+    
+    /* 📱 Notifikasi rotasi layar otomatis (Hanya muncul di HP posisi Portrait) */
+    .rotation-hint {
+      display: none;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      color: #0d47a1;
+      padding: 10px;
+      border-radius: 15px;
+      text-align: center;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+    @media (max-width: 480px) and (orientation: portrait) {
+      .rotation-hint.aktif {
+        display: block; /* Muncul cuma pas mode kata/kalimat di HP tegak */
+      }
+    }
+    
+  .guide-image {
+      text-align: center;
+      font-size: 2.5rem;
+      background: #f0f8ff;
+      border-radius: 35px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    
+    .guide-image p {
+      margin: 5px 0 0 0;
+      font-size: 1rem;
+    }
+
+    .guide-image img {
+      max-width: 100px;    /* Lebar maksimal gambar, pas gak kegedean */
+      height: auto;        /* Biar gak peyang/gepeng */
+      display: block;      /* Bikin jadi block biar bisa di-tengahin */
+      margin: 0 auto;      /* Posisis gambar otomatis pas di tengah kotak biru */
+      margin-bottom: 5px;  /* Jarak tipis antara gambar dengan teks di bawahnya */
+    }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    .btn {
+      background: linear-gradient(135deg, #ffb347, #ff8c42);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+    }
+    .btn-danger { background: #ff8888; }
+    .btn-back { background: #ff8c42; margin-bottom: 15px; display: inline-block; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo"><h2>✍️ Belajar Menulis</h2></div>
+    <div class="user-info">
+      <span id="userName"></span>
+      <button class="logout-btn" onclick="logoutMurid()">🚪 Keluar</button>
+    </div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/murid.js"></script>
+<script>
+ let currentUser = getCurrentUser();
+    if (!currentUser) window.location.href = "dashboard.html";
+    document.getElementById("userName").innerHTML = `🧒 ${currentUser}`;
+    
+    // DETEKSI UMUR (Default ke 5 tahun jika tidak ada data)
+    let umurSiswa = parseInt(localStorage.getItem('umur_' + currentUser)) || 5;
+
+    // 1. DATA ANGKA DASAR (0-9) untuk Tingkat 1
+    let numberData = [
+      { char: "0", display: "0", image: "0️⃣", name: "Nol" },
+      { char: "1", display: "1", image: "1️⃣", name: "Satu" },
+      { char: "2", display: "2", image: "2️⃣", name: "Dua" },
+      { char: "3", display: "3", image: "3️⃣", name: "Tiga" },
+      { char: "4", display: "4", image: "4️⃣", name: "Empat" },
+      { char: "5", display: "5", image: "5️⃣", name: "Lima" },
+      { char: "6", display: "6", image: "6️⃣", name: "Enam" },
+      { char: "7", display: "7", image: "7️⃣", name: "Tujuh" },
+      { char: "8", display: "8", image: "8️⃣", name: "Delapan" },
+      { char: "9", display: "9", image: "9️⃣", name: "Sembilan" }
+    ];
+    
+    // 2. DATA KATA BENDA (Tingkat 2 & 3 - Diperbanyak jadi 30 materi)
+    const kataData = [
+      { id: 1, word: "apel", image: "🍎", desc: "buah apel" },
+      { id: 2, word: "pisang", image: "🍌", desc: "buah pisang" },
+      { id: 3, word: "jeruk", image: "🍊", desc: "buah jeruk" },
+      { id: 4, word: "mangga", image: "🥭", desc: "buah mangga" },
+      { id: 5, word: "kucing", image: "🐱", desc: "hewan kucing" },
+      { id: 6, word: "anjing", image: "🐶", desc: "hewan anjing" },
+      { id: 7, word: "ayam", image: "🐔", desc: "hewan ayam" },
+      { id: 8, word: "ikan", image: "🐟", desc: "hewan ikan" },
+      { id: 9, word: "mobil", image: "🚗", desc: "kendaraan mobil" },
+      { id: 10, word: "sepeda", image: "🚲", desc: "kendaraan sepeda" },
+      { id: 11, word: "bunga", image: "🌸", desc: "bunga cantik" },
+      { id: 12, word: "rumah", image: "🏠", desc: "rumah tempat tinggal" },
+      { id: 13, word: "buku", image: "📚", desc: "buku cerita" },
+      { id: 14, word: "balon", image: "🎈", desc: "balon warna-warni" },
+      { id: 15, word: "topi", image: "🤠", desc: "topi bundar" },
+      { id: 16, word: "baju", image: "👕", desc: "baju bersih" },
+      { id: 17, word: "meja", image: "🪑", desc: "meja belajar" },
+      { id: 18, word: "roti", image: "🍞", desc: "roti tawar enak" },
+      { id: 19, word: "susu", image: "🥛", desc: "susu sehat" },
+      { id: 20, word: "bola", image: "⚽", desc: "bola sepak" },
+      { id: 21, word: "sendok", image: "🥄", desc: "sendok makan" },
+      { id: 22, word: "garpu", image: "🍴", desc: "garpu makan" },
+      { id: 23, word: "piring", image: "🍽️", desc: "piring makan" },
+      { id: 24, word: "gelas", image: "🥛", desc: "gelas minum" },
+      { id: 25, word: "sepatu", image: "👟", desc: "sepatu sekolah" },
+      { id: 26, word: "tas", image: "🎒", desc: "tas sekolah" },
+      { id: 27, word: "pensil", image: "✏️", desc: "pensil warna" },
+      { id: 28, word: "kamus", image: "📖", desc: "buku kamus" },
+      { id: 29, word: "lampu", image: "💡", desc: "lampu kamar" },
+      { id: 30, word: "pohon", image: "🌳", desc: "pohon hijau" }
+    ];
+    
+
+// 3. DATA KALIMAT (Tingkat 3 - Dipangkas jadi 2 Kata biar muat di kanvas!)
+    const kalimatData = [
+      { id: 1, text: "Rajin belajar", image: "✏️", desc: "salin kalimat" },
+      { id: 2, text: "Buku baru", image: "📚", desc: "salin kalimat" },
+      { id: 3, text: "Anak baik", image: "🌟", desc: "salin kalimat" },
+      { id: 4, text: "Ibu masak", image: "👩‍🍳", desc: "salin kalimat" },
+      { id: 5, text: "Cuci tangan", image: "🧼", desc: "salin kalimat" },
+      { id: 6, text: "Main bola", image: "⚽", desc: "salin kalimat" },
+      { id: 7, text: "Suka musik", image: "🎵", desc: "salin kalimat" },
+      { id: 8, text: "Minum susu", image: "🥛", desc: "salin kalimat" },
+      { id: 9, text: "Kucing lucu", image: "🐱", desc: "salin kalimat" },
+      { id: 10, text: "Rumah bersih", image: "🏡", desc: "salin kalimat" },
+      { id: 11, text: "Makan nasi", image: "🍚", desc: "salin kalimat" },
+      { id: 12, text: "Sepeda baru", image: "🚲", desc: "salin kalimat" },
+      { id: 13, text: "Hari cerah", image: "☀️", desc: "salin kalimat" },
+      { id: 14, text: "Bunga mawar", image: "🌹", desc: "salin kalimat" },
+      { id: 15, text: "Mobil merah", image: "🚗", desc: "salin kalimat" },
+      { id: 16, text: "Hati senang", image: "❤️", desc: "salin kalimat" },
+      { id: 17, text: "Bangun pagi", image: "⏰", desc: "salin kalimat" },
+      { id: 18, text: "Anak jujur", image: "🤝", desc: "salin kalimat" },
+      { id: 19, text: "Tubuh sehat", image: "💪", desc: "salin kalimat" },
+      { id: 20, text: "Udara segar", image: "🌳", desc: "salin kalimat" },
+      { id: 21, text: "Cita cita", image: "🚀", desc: "salin kalimat" },
+      { id: 22, text: "Lampu kamar", image: "💡", desc: "salin kalimat" },
+      { id: 23, text: "Buku tebal", image: "📖", desc: "salin kalimat" },
+      { id: 24, text: "Pantai indah", image: "🏖️", desc: "salin kalimat" },
+      { id: 25, text: "Burung terbang", image: "🕊️", desc: "salin kalimat" },
+      { id: 26, text: "Matahari pagi", image: "🌅", desc: "salin kalimat" },
+      { id: 27, text: "Air jernih", image: "💧", desc: "salin kalimat" },
+      { id: 28, text: "Buang sampah", image: "🗑️", desc: "salin kalimat" },
+      { id: 29, text: "Gaya baru", image: "👕", desc: "salin kalimat" },
+      { id: 30, text: "Pohon hijau", image: "🌳", desc: "salin kalimat" }
+    ];
+    
+    // Atur menu awal otomatis dari umur
+    let availableModes = [];
+    let currentMode = "kosong";
+
+    // 🔥 LOGIKA TINGKATAN (AMAn & Gak Bentrok)
+    if (umurSiswa >= 5 && umurSiswa <= 7) {
+        availableModes = [
+            { mode: 'huruf', label: '🔤 Huruf' },
+            { mode: 'angka', label: '🔢 Angka' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "huruf";
+    } else if (umurSiswa >= 8 && umurSiswa <= 11) {
+ numberData = [
+          { char: "10", display: "10", image: "🔟", name: "Sepuluh" },
+          { char: "11", display: "11", image: "🔢", name: "Sebelas" },
+          { char: "12", display: "12", image: "🔢", name: "Dua Belas" },
+          { char: "13", display: "13", image: "🔢", name: "Tiga Belas" },
+          { char: "14", display: "14", image: "🔢", name: "Empat Belas" },
+          { char: "15", display: "15", image: "🔢", name: "Lima Belas" },
+          { char: "16", display: "16", image: "🔢", name: "Enam Belas" },
+          { char: "17", display: "17", image: "🔢", name: "Tujuh Belas" },
+          { char: "18", display: "18", image: "🔢", name: "Delapan Belas" },
+          { char: "19", display: "19", image: "🔢", name: "Sembilan Belas" },
+          { char: "20", display: "20", image: "🔢", name: "Dua Puluh" },
+          { char: "21", display: "21", image: "🔢", name: "Dua Puluh Satu" },
+          { char: "22", display: "22", image: "🔢", name: "Dua Puluh Dua" },
+          { char: "23", display: "23", image: "🔢", name: "Dua Puluh Tiga" },
+          { char: "24", display: "24", image: "🔢", name: "Dua Puluh Empat" },
+          { char: "25", display: "25", image: "🔢", name: "Dua Puluh Lima" },
+          { char: "26", display: "26", image: "🔢", name: "Dua Puluh Enam" },
+          { char: "27", display: "27", image: "🔢", name: "Dua Puluh Tujuh" },
+          { char: "28", display: "28", image: "🔢", name: "Dua Puluh Delapan" },
+          { char: "29", display: "29", image: "🔢", name: "Dua Puluh Sembilan" },
+          { char: "30", display: "30", image: "🔢", name: "Tiga Puluh" },
+          { char: "31", display: "31", image: "🔢", name: "Tiga Puluh Satu" },
+          { char: "32", display: "32", image: "🔢", name: "Tiga Puluh Dua" },
+          { char: "33", display: "33", image: "🔢", name: "Tiga Puluh Tiga" },
+          { char: "34", display: "34", image: "🔢", name: "Tiga Puluh Empat" },
+          { char: "35", display: "35", image: "🔢", name: "Tiga Puluh Lima" },
+          { char: "36", display: "36", image: "🔢", name: "Tiga Puluh Enam" },
+          { char: "37", display: "37", image: "🔢", name: "Tiga Puluh Tujuh" },
+          { char: "38", display: "38", image: "🔢", name: "Tiga Puluh Delapan" },
+          { char: "39", display: "39", image: "🔢", name: "Tiga Puluh Sembilan" },
+          { char: "40", display: "40", image: "🔢", name: "Empat Puluh" },
+          { char: "41", display: "41", image: "🔢", name: "Empat Puluh Satu" },
+          { char: "42", display: "42", image: "🔢", name: "Empat Puluh Dua" },
+          { char: "43", display: "43", image: "🔢", name: "Empat Puluh Tiga" },
+          { char: "44", display: "44", image: "🔢", name: "Empat Puluh Empat" },
+          { char: "45", display: "45", image: "🔢", name: "Empat Puluh Lima" },
+          { char: "46", display: "46", image: "🔢", name: "Empat Puluh Enam" },
+          { char: "47", display: "47", image: "🔢", name: "Empat Puluh Tujuh" },
+          { char: "48", display: "48", image: "🔢", name: "Empat Puluh Delapan" },
+          { char: "49", display: "49", image: "🔢", name: "Empat Puluh Sembilan" },
+          { char: "50", display: "50", image: "🔢", name: "Lima Puluh" }
+        ];
+
+
+        availableModes = [
+            { mode: 'kata', label: '📝 Kata' },
+            { mode: 'angka', label: '🔢 Angka (Puluhan)' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "kata";
+    } else {
+        availableModes = [
+            { mode: 'kalimat', label: '✍️ Kalimat' },
+            { mode: 'kata', label: '📝 Kata' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "kalimat";
+    }
+
+    if (umurSiswa >= 5 && umurSiswa <= 7) {
+        availableModes = [
+            { mode: 'huruf', label: '🔤 Huruf' },
+            { mode: 'angka', label: '🔢 Angka' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "huruf";
+    } else if (umurSiswa >= 8 && umurSiswa <= 11) {
+        availableModes = [
+            { mode: 'kata', label: '📝 Kata' },
+            { mode: 'angka', label: '🔢 Angka' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "kata";
+    } else {
+        availableModes = [
+            { mode: 'kalimat', label: '✍️ Kalimat' },
+            { mode: 'kata', label: '📝 Kata' },
+            { mode: 'kosong', label: '🎨 Kosong' }
+        ];
+        currentMode = "kalimat";
+    }
+
+    let currentChar = (typeof alphabetData !== 'undefined' && alphabetData.length > 0) ? alphabetData[0] : {upper: 'A', lower: 'a', image: '🅰️', name: 'A'};
+    let currentNumber = numberData[0];
+    let currentKata = kataData[0];
+    let currentKalimat = kalimatData[0];
+    let isUppercase = true;
+    let canvas, ctx, isDrawing = false, lastX = 0, lastY = 0;
+    
+    function getCurrentDisplayText() {
+        if (currentMode === "huruf") return isUppercase ? currentChar.upper : currentChar.lower;
+        if (currentMode === "angka") return currentNumber.display;
+        if (currentMode === "kata") return currentKata.word;
+        if (currentMode === "kalimat") return currentKalimat.text;
+        return "";
+    }
+    
+    function getCurrentImage() {
+        if (currentMode === "huruf") return currentChar.image;
+        if (currentMode === "angka") return currentNumber.image;
+        if (currentMode === "kata") return currentKata.image;
+        if (currentMode === "kalimat") return currentKalimat.image;
+        return "✏️";
+    }
+    
+    // 🔥 FIX GARIS TITIK-TITIK: Dibikin rapat, rapi, dan melengkung halus semolek gambar baru
+    function redrawGuide() {
+        if (!ctx) return;
+        ctx.fillStyle = "#fffef7";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        if (currentMode === "kosong") return;
+        
+        ctx.save();
+        
+        // --- KONFIGURASI TITIK-TITIK ESTETIK (Sesuai Screenshot Baru) ---
+        ctx.strokeStyle = "#a6a6a6";     // Warna abu-abu yang lebih pas ketebalannya
+        ctx.lineWidth = 2.0;             // Tebal garis ideal untuk ditiru anak
+        ctx.setLineDash([4, 5]);         // 🔥 KUNCI: Jarak pendek (4px baris, 5px spasi) bikin melengkung halus!
+        ctx.lineCap = "round";           // Ujung tiap potongan dibikin bulat biar gak kaku patah
+        ctx.lineJoin = "round";          // Setiap sudut belokan huruf dibuat smooth
+        
+        let centerX = canvas.width / 2;
+        let centerY = canvas.height / 2;
+        let displayText = getCurrentDisplayText();
+        
+        // 1. Set ukuran dasar paling maksimal
+        let fontSize = canvas.height * 0.65; 
+        ctx.font = `bold ${fontSize}px "Comic Neue", "Comic Sans MS"`;
+        
+        // 2. Hitung lebar teks asli dalam piksel saat ini
+        let textWidth = ctx.measureText(displayText).width;
+        
+        // 3. Batas maksimal lebar aman (kita kasih padding 12% kanan-kiri)
+        let maxWidth = canvas.width * 0.88; 
+        
+        // 4. Jika kelebaran (terutama mode kata/kalimat), kecilkan otomatis secara proporsional
+        if (textWidth > maxWidth) {
+            fontSize = fontSize * (maxWidth / textWidth);
+            ctx.font = `bold ${fontSize}px "Comic Neue", "Comic Sans MS"`;
+        }
+        
+        // Cek pengaman vertikal tambahan
+        if (fontSize > canvas.height * 0.70) {
+            fontSize = canvas.height * 0.70;
+            ctx.font = `bold ${fontSize}px "Comic Neue", "Comic Sans MS"`;
+        }
+        
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.strokeText(displayText, centerX, centerY);
+        
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
+    
+    function initCanvas() {
+        const canvasElem = document.getElementById("writingCanvas");
+        if (!canvasElem) return;
+        canvas = canvasElem;
+        ctx = canvas.getContext("2d");
+        
+        function resize() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            redrawGuide();
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 8;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        }
+        
+        function getCoord(e) {
+            let rect = canvas.getBoundingClientRect();
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            let cx, cy;
+            if (e.touches) {
+                cx = e.touches[0].clientX;
+                cy = e.touches[0].clientY;
+            } else {
+                cx = e.clientX;
+                cy = e.clientY;
+            }
+            let x = (cx - rect.left) * scaleX;
+            let y = (cy - rect.top) * scaleY;
+            x = Math.min(Math.max(0, x), canvas.width);
+            y = Math.min(Math.max(0, y), canvas.height);
+            return { x, y };
+        }
+        
+        function startDraw(e) {
+            e.preventDefault();
+            isDrawing = true;
+            let { x, y } = getCoord(e);
+            lastX = x; lastY = y;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            let { x, y } = getCoord(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            lastX = x; lastY = y;
+        }
+        
+        function endDraw() {
+            if (isDrawing && currentMode !== "kosong") {
+                let written = getCurrentDisplayText();
+                if (written && typeof updateWritingProgress === 'function') {
+                    updateWritingProgress(currentUser, written);
+                }
+            }
+            isDrawing = false;
+            ctx.beginPath();
+        }
+        
+        canvas.removeEventListener("mousedown", startDraw);
+        canvas.removeEventListener("mousemove", draw);
+        canvas.removeEventListener("mouseup", endDraw);
+        canvas.removeEventListener("mouseleave", endDraw);
+        canvas.removeEventListener("touchstart", startDraw);
+        canvas.removeEventListener("touchmove", draw);
+        canvas.removeEventListener("touchend", endDraw);
+        
+        canvas.addEventListener("mousedown", startDraw);
+        canvas.addEventListener("mousemove", draw);
+        canvas.addEventListener("mouseup", endDraw);
+        canvas.addEventListener("mouseleave", endDraw);
+        canvas.addEventListener("touchstart", startDraw);
+        canvas.addEventListener("touchmove", draw);
+        canvas.addEventListener("touchend", endDraw);
+        
+        resize();
+    }
+    
+    function clearCanvas() {
+        redrawGuide();
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+    }
+    
+    function renderPage() {
+        let modeHtml = "";
+        
+        if (currentMode === "huruf") {
+            modeHtml = `
+                <div class="type-selector">
+                    <button class="type-btn ${isUppercase ? 'active' : ''}" id="toggleUpper">🔠 Huruf Besar</button>
+                    <button class="type-btn ${!isUppercase ? 'active' : ''}" id="toggleLower">🔡 Huruf Kecil</button>
+                </div>
+                <div class="char-selector">
+                    ${(typeof alphabetData !== 'undefined' ? alphabetData : []).map(item => `
+                        <button class="char-btn ${item.upper === currentChar.upper ? 'active' : ''}" data-char="${item.upper}">${item.upper}</button>
+                    `).join('')}
+                </div>
+            `;
+        } else if (currentMode === "angka") {
+            modeHtml = `
+                <div class="char-selector">
+                    ${numberData.map(item => `
+                        <button class="char-btn ${item.display === currentNumber.display ? 'active' : ''}" data-char="${item.display}">${item.display}</button>
+                    `).join('')}
+                </div>
+            `;
+        } else if (currentMode === "kata") {
+            modeHtml = `
+                <div class="word-list">
+                    ${kataData.map(item => `
+                        <button class="word-btn ${item.id === currentKata.id ? 'active' : ''}" data-id="${item.id}">
+                            ${item.image} ${item.word}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="word-display"> ${currentKata.image} → <strong style="color:#4caf50;">${currentKata.word}</strong></div>
+            `;
+        } else if (currentMode === "kalimat") {
+            modeHtml = `
+                <div class="word-list">
+                    ${kalimatData.map(item => `
+                        <button class="word-btn ${item.id === currentKalimat.id ? 'active' : ''}" data-id="${item.id}">
+                            ${item.image} Kalimat ${item.id}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="word-display"><strong style="color:#2196F3;">"${currentKalimat.text}"</strong></div>
+            `;
+        } else {
+            modeHtml = `<div class="word-display" style="background:#e8f5e9;">🎨 Bebas menulis apapun yang kamu mau!</div>`;
+        }
+        
+        let displayText = getCurrentDisplayText();
+        let currentImage = getCurrentImage();
+        
+        // Tentukan class aspect-ratio kanvas berdasarkan panjang data teks
+        let canvasLayoutClass = (currentMode === "kata" || currentMode === "kalimat") ? "canvas-lebar" : "canvas-kotak";
+        // Cek apakah notifikasi rotasi HP perlu aktif
+        let rotationHintClass = (currentMode === "kata" || currentMode === "kalimat") ? "rotation-hint aktif" : "rotation-hint";
+        
+        let html = `
+            <div class="writing-area">
+                <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+                
+                <div class="${rotationHintClass}">
+                    💡 Tips: Putar HP kamu jadi miring (Landscape) agar papan tulis lebih luas!
+                </div>
+
+                <div class="mode-selector">
+                    ${availableModes.map(m => `
+                        <button class="mode-btn ${currentMode === m.mode ? 'active' : ''}" data-mode="${m.mode}">${m.label}</button>
+                    `).join('')}
+                </div>
+                
+                ${modeHtml}
+                
+                <div class="guide-image">
+                    <span>${currentImage}</span>
+                    <p><strong>Ayo Menulis!</strong><br>
+                    ${currentMode === 'kosong' ? 'Tulis bebas sesuai imajinasimu!' : `Ikuti garis titik-titik untuk menulis <strong>${displayText}</strong>`}
+                    </p>
+                </div>
+                
+                <div class="canvas-wrapper">
+                    <canvas id="writingCanvas" class="${canvasLayoutClass}"></canvas>
+                </div>
+                
+                <div class="toolbar">
+                    <button class="btn btn-danger" id="clearCanvasBtn">🗑️ Hapus Tulisan</button>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById("mainContent").innerHTML = html;
+        
+        // Event mode listeners
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentMode = btn.getAttribute("data-mode");
+                if (currentMode === "huruf") currentChar = alphabetData[0];
+                if (currentMode === "angka") currentNumber = numberData[0];
+                if (currentMode === "kata") currentKata = kataData[0];
+                if (currentMode === "kalimat") currentKalimat = kalimatData[0];
+                renderPage();
+            });
+        });
+        
+        // Event Huruf
+        if (currentMode === "huruf") {
+            document.querySelectorAll(".char-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    let charVal = btn.getAttribute("data-char");
+                    let found = alphabetData.find(a => a.upper === charVal);
+                    if (found) currentChar = found;
+                    renderPage();
+                });
+            });
+            document.getElementById("toggleUpper")?.addEventListener("click", () => { isUppercase = true; renderPage(); });
+            document.getElementById("toggleLower")?.addEventListener("click", () => { isUppercase = false; renderPage(); });
+        }
+        
+        // Event Angka
+        if (currentMode === "angka") {
+            document.querySelectorAll(".char-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    let charVal = btn.getAttribute("data-char");
+                    let found = numberData.find(n => n.display === charVal);
+                    if (found) currentNumber = found;
+                    renderPage();
+                });
+            });
+        }
+        
+        // Event Kata
+        if (currentMode === "kata") {
+            document.querySelectorAll(".word-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    let id = parseInt(btn.getAttribute("data-id"));
+                    let found = kataData.find(k => k.id === id);
+                    if (found) currentKata = found;
+                    renderPage();
+                });
+            });
+        }
+
+        // Event Kalimat
+        if (currentMode === "kalimat") {
+            document.querySelectorAll(".word-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    let id = parseInt(btn.getAttribute("data-id"));
+                    let found = kalimatData.find(k => k.id === id);
+                    if (found) currentKalimat = found;
+                    renderPage();
+                });
+            });
+        }
+        
+        document.getElementById("clearCanvasBtn")?.addEventListener("click", () => clearCanvas());
+        
+        // Jeda kecil biar CSS teraplikasi penuh baru kita ukur ulang dimensi kanvasnya
+        setTimeout(() => { initCanvas(); }, 60);
+    }
+    
+    // Dengarkan rotasi layar jika murid memiringkan HP secara manual
+    window.addEventListener("resize", () => {
+        const cv = document.getElementById("writingCanvas");
+        if (cv) {
+            cv.width = cv.clientWidth;
+            cv.height = cv.clientHeight;
+            redrawGuide();
+        }
+    });
+
+    renderPage();
+</script>
+</body>
+</html>

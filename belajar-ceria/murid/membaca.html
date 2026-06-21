@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Membaca | Belajar Ceria</title>
+  <link rel="stylesheet" href="../assets/style-umum.css">
+  <script src="../js/data.js"></script>
+  <style>
+    .reading-container { background: white; border-radius: 50px; padding: 1.5rem; }
+    .tab-nav { display: flex; gap: 10px; margin-bottom: 20px; background: #ffefcf; padding: 6px; border-radius: 60px; }
+    .tab-btn { flex: 1; background: none; border: none; padding: 12px; font-size: 1rem; font-weight: bold; border-radius: 50px; cursor: pointer; color: #c25d00; transition: 0.3s; }
+    .tab-btn.active { background: linear-gradient(135deg, #ffb347, #ff8c42); color: white; }
+    
+    /* ========== TAB MENGENAL HURUF ========== */
+    .huruf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 12px; margin: 20px 0; max-height: 500px; overflow-y: auto; }
+    .huruf-card { background: linear-gradient(145deg, #ffffff, #fff5e6); border-radius: 25px; padding: 15px 5px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #e0a864; transition: 0.05s linear; }
+    .huruf-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0a864; }
+    .huruf-besar { font-size: 1.8rem; font-weight: bold; color: #ff8c42; }
+    .huruf-kecil { font-size: 1rem; color: #8B5E3C; }
+    .huruf-gambar { font-size: 1.5rem; margin-top: 5px; }
+    
+    /* ========== TAB MENGEJA ========== */
+    .ejaan-pilih-kata { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; max-height: 120px; overflow-y: auto; padding: 5px;}
+    .ejaan-kata-btn { background: #ffefcf; border: 2px solid #ffb347; border-radius: 40px; padding: 10px 18px; font-size: 1.1rem; font-weight: bold; cursor: pointer; color: #c25d00; }
+    .ejaan-kata-btn.active { background: #ffb347; color: white; }
+    .ejaan-container { background: #fff3e0; border-radius: 40px; padding: 20px; text-align: center; }
+    .ejaan-gambar { font-size: 3rem; margin-bottom: 10px; }
+    .ejaan-suku-grid { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 20px 0; }
+    .ejaan-suku-item { background: white; border-radius: 35px; padding: 15px 25px; text-align: center; cursor: pointer; border: 2px solid #ffb347; min-width: 100px; transition: 0.05s linear; }
+    .ejaan-suku-item:active { transform: scale(0.95); background: #ffb347; }
+    .ejaan-suku-item:active .ejaan-suku-tulisan { color: white; }
+    .ejaan-suku-tulisan { font-size: 1.8rem; font-weight: bold; color: #c25d00; }
+    .ejaan-hasil { background: #e8f5e9; border-radius: 35px; padding: 15px; margin-top: 15px; cursor: pointer; }
+    .ejaan-hasil-teks { font-size: 1.6rem; font-weight: bold; color: #2e7d32; }
+
+    /* 🔥 EFFECT GETER + MERAH UNTUK KOTAK YANG SALAH */
+    .shake-red {
+      animation: geterSalah 0.4s ease-in-out;
+      background: #ffcdd2 !important;
+      border: 3px solid #d32f2f !important;
+    }
+    @keyframes geterSalah {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* ========== FILL THE BLANK ========== */
+    .ftb-container { background: #fff3e0; border-radius: 40px; padding: 20px; }
+    .ftb-soal-box {
+      background: white; border-radius: 30px; padding: 20px 25px;
+      font-size: 1.4rem; font-weight: bold; color: #5a3a1a;
+      text-align: center; line-height: 2.2; margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .ftb-blank {
+      display: inline-block;
+      min-width: 100px; padding: 4px 14px;
+      border-radius: 20px; border: 3px dashed #ffb347;
+      background: #fff9f0; color: #c25d00;
+      font-size: 1.3rem; font-weight: bold;
+      vertical-align: middle; text-align: center;
+      transition: 0.15s;
+    }
+    .ftb-blank.filled { background: #c8e6c9; border: 3px solid #4caf50; color: #2e7d32; }
+    .ftb-blank.shake-red { animation: geterSalah 0.4s ease-in-out; background: #ffcdd2 !important; border: 3px solid #d32f2f !important; color: #c62828; }
+    .ftb-pilihan-grid {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center; margin-top: 15px;
+    }
+    .ftb-pilihan-btn {
+      background: #ffefcf; border: 2px solid #ffb347;
+      border-radius: 35px; padding: 10px 22px;
+      font-size: 1.1rem; font-weight: bold;
+      cursor: pointer; color: #c25d00;
+      transition: 0.1s;
+    }
+    .ftb-pilihan-btn:active { transform: scale(0.95); background: #ffb347; color: white; }
+    .ftb-pilihan-btn.used { opacity: 0.35; pointer-events: none; }
+    .ftb-skor { text-align: center; font-size: 0.95rem; color: #8B5E3C; margin-top: 12px; }
+    .ftb-nav { display: flex; gap: 12px; justify-content: center; margin-top: 15px; }
+    .ftb-nav-btn {
+      background: #ff8c42; border: none; padding: 8px 22px;
+      border-radius: 40px; font-weight: bold; color: white; cursor: pointer;
+    }
+    .ftb-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ftb-nav-btn.next { background: #4caf50; }
+
+    /* ========== FILL SPOK (DRAG & DROP) ========== */
+    .spok-container { background: #fff3e0; border-radius: 40px; padding: 20px; }
+    .spok-gambar { text-align: center; font-size: 3rem; margin-bottom: 8px; }
+    .spok-label-row {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .spok-label {
+      flex: 1; min-width: 80px; max-width: 150px;
+      text-align: center; font-size: 0.75rem; font-weight: bold;
+      color: #c25d00; padding: 4px 0;
+    }
+    .spok-slot-row {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .spok-slot {
+      flex: 1; min-width: 80px; max-width: 150px; min-height: 55px;
+      background: white; border: 3px dashed #ffb347;
+      border-radius: 20px; display: flex; align-items: center;
+      justify-content: center; font-size: 1rem; font-weight: bold;
+      color: #c25d00; transition: 0.15s; text-align: center;
+      padding: 6px;
+    }
+    .spok-slot.dragover { background: #fff9f0; border-color: #ff8c42; transform: scale(1.04); }
+    .spok-slot.filled { background: #c8e6c9; border: 3px solid #4caf50; color: #2e7d32; }
+    .spok-slot.shake-red { animation: geterSalah 0.4s ease-in-out; background: #ffcdd2 !important; border: 3px solid #d32f2f !important; color: #c62828; }
+    .spok-kata-bank {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center; margin: 15px 0;
+      background: white; border-radius: 30px; padding: 15px;
+    }
+    .spok-kata {
+      background: #ffefcf; border: 2px solid #ffb347;
+      border-radius: 30px; padding: 10px 18px;
+      font-size: 1rem; font-weight: bold; color: #c25d00;
+      cursor: grab; user-select: none; transition: 0.1s;
+    }
+    .spok-kata:active { cursor: grabbing; transform: scale(0.96); }
+    .spok-kata.dragging { opacity: 0.4; }
+    .spok-kata.used { opacity: 0.3; pointer-events: none; }
+    /* Touch drag helper */
+    .spok-drag-ghost {
+      position: fixed; pointer-events: none; z-index: 9999;
+      background: #ff8c42; color: white; padding: 10px 18px;
+      border-radius: 30px; font-weight: bold; font-size: 1rem;
+      opacity: 0.85; transform: translate(-50%, -50%);
+    }
+    .spok-skor { text-align: center; font-size: 0.95rem; color: #8B5E3C; margin-top: 10px; }
+    .spok-nav { display: flex; gap: 12px; justify-content: center; margin-top: 15px; }
+    .spok-nav-btn {
+      background: #ff8c42; border: none; padding: 8px 22px;
+      border-radius: 40px; font-weight: bold; color: white; cursor: pointer;
+    }
+    .spok-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .spok-nav-btn.next { background: #4caf50; }
+    
+    /* ========== TAB MEMBACA ========== */
+    .membaca-section { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius: 40px; padding: 25px; text-align: center; margin-bottom: 20px; }
+    .membaca-gambar { font-size: 4rem; }
+    .membaca-teks { font-size: 2rem; font-weight: bold; color: #2e7d32; margin: 10px 0; }
+    .membaca-teks.kalimat { font-size: 1.6rem; color: #1565c0; }
+    
+    .mic-btn { background: linear-gradient(135deg, #ffb347, #ff8c42); border: none; width: 100px; height: 100px; border-radius: 50%; font-size: 3rem; cursor: pointer; box-shadow: 0 8px 0 #c25d1a; margin: 15px auto; display: block; }
+    .mic-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #c25d1a; }
+    .mic-btn.recording { background: linear-gradient(135deg, #f44336, #d32f2f); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    
+    .status { padding: 12px; border-radius: 40px; text-align: center; font-weight: bold; margin: 15px 0; }
+    .status-listening { background: #fff3e0; color: #ff8c42; }
+    .status-success { background: #c8e6c9; color: #2e7d32; }
+    .status-error { background: #ffcdd2; color: #c62828; }
+    .nav-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 15px; }
+    .nav-btn { background: #ff8c42; border: none; padding: 8px 20px; border-radius: 40px; font-weight: bold; color: white; cursor: pointer; }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    @media (max-width: 600px) {
+      .huruf-grid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+      .huruf-besar { font-size: 1.2rem; }
+      .ejaan-suku-item { padding: 10px 15px; min-width: 70px; }
+      .ejaan-suku-tulisan { font-size: 1.3rem; }
+      .membaca-teks { font-size: 1.5rem; }
+      .membaca-teks.kalimat { font-size: 1.2rem; }
+      .mic-btn { width: 70px; height: 70px; font-size: 2rem; }
+      .tab-btn { font-size: 0.8rem; padding: 8px; }
+
+      /* Fill the Blank */
+      .ftb-soal-box { font-size: 1.05rem; padding: 14px 16px; line-height: 1.9; }
+      .ftb-blank { min-width: 70px; font-size: 1.05rem; padding: 3px 10px; }
+      .ftb-pilihan-btn { font-size: 0.95rem; padding: 8px 16px; }
+
+      /* Susun SPOK */
+      .spok-label { font-size: 0.65rem; min-width: 60px; }
+      .spok-slot { min-width: 60px; min-height: 48px; font-size: 0.85rem; padding: 4px; }
+      .spok-kata { font-size: 0.85rem; padding: 8px 12px; }
+      .spok-gambar { font-size: 2.2rem; }
+    }
+
+    @media (max-width: 380px) {
+      .ftb-soal-box { font-size: 0.95rem; }
+      .ftb-blank { min-width: 60px; font-size: 0.95rem; }
+      .spok-label { font-size: 0.58rem; min-width: 50px; }
+      .spok-slot { min-width: 50px; min-height: 44px; font-size: 0.75rem; }
+      .spok-kata { font-size: 0.78rem; padding: 7px 10px; }
+    }
+
+    .huruf-gambar img {
+        width: 55px;
+        height: 55px; 
+        object-fit: contain; 
+        margin-bottom: 5px;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); 
+    }
+    .kotak-warna-bocil {
+        width: 55px; 
+        height: 55px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border: 2px solid #eaeaea;
+        margin: 0 auto;
+    }
+    .ejaan-gambar img, .membaca-gambar img {
+        width: 120px; 
+        height: 120px; 
+        object-fit: contain; 
+        margin-bottom: 10px;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); 
+    }
+    .ejaan-kata-btn img {
+        width: 30px;
+        height: 30px;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo"><h2>📖 Belajar Membaca</h2></div>
+    <div class="user-info">
+      <span id="userName"></span>
+      <button class="logout-btn" onclick="logoutMurid()">🚪 Keluar</button>
+    </div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/murid.js"></script>
+<script>
+    let currentUser = getCurrentUser();
+    if (!currentUser) window.location.href = "dashboard.html";
+    document.getElementById("userName").innerHTML = `🧒 ${currentUser}`;
+    
+    let umurSiswa = parseInt(localStorage.getItem('umur_' + currentUser)) || 5;
+    if (umurSiswa < 5) umurSiswa = 5;
+
+    // ====================================================
+    // 🎧 SETUP AUDIO SFX — volume selalu baca dari localStorage tiap play
+    // ====================================================
+    function _sfxPlay(path) {
+      const a = new Audio(path);
+      a.volume = parseFloat(localStorage.getItem('sfx_saved_volume') || '0.6');
+      a.play().catch(e => {});
+    }
+    const sfxBenar = { currentTime: 0, play: () => { _sfxPlay('../assets/ejaanbenar.mp3'); return Promise.resolve(); } };
+    const sfxSalah = { currentTime: 0, play: () => { _sfxPlay('../assets/ejaansalah.mp3'); return Promise.resolve(); } };
+
+    const mengenalData = {
+      angka: [
+        { teks: "1", sub: "Satu" }, { teks: "2", sub: "Dua" }, { teks: "3", sub: "Tiga" },
+        { teks: "4", sub: "Empat" }, { teks: "5", sub: "Lima" }, { teks: "6", sub: "Enam" },
+        { teks: "7", sub: "Tujuh" }, { teks: "8", sub: "Delapan" }, { teks: "9", sub: "Sembilan" }, { teks: "0", sub: "Nol" }
+      ],
+      buah: [
+        { teks: "Apel", sub: "A-pel", img: "https://img.icons8.com/color/96/apple.png" },
+        { teks: "Pisang", sub: "Pi-sang", img: "https://img.icons8.com/color/96/banana.png" },
+        { teks: "Jeruk", sub: "Je-ruk", img: "https://img.icons8.com/color/96/orange.png" },
+        { teks: "Mangga", sub: "Mang-ga", img: "https://img.icons8.com/color/96/mango.png" },
+        { teks: "Anggur", sub: "Ang-gur", img: "https://img.icons8.com/color/96/grapes.png" },
+        { teks: "Semangka", sub: "Se-mang-ka", img: "https://img.icons8.com/color/96/watermelon.png" },
+        { teks: "Stroberi", sub: "Stro-be-ri", img: "https://img.icons8.com/color/96/strawberry.png" },
+        { teks: "Nanas", sub: "Na-nas", img: "https://img.icons8.com/color/96/pineapple.png" },
+        { teks: "Alpukat", sub: "Al-pu-kat", img: "https://img.icons8.com/color/96/avocado.png" },
+        { teks: "Pepaya", sub: "Pe-pa-ya", img: "https://img.icons8.com/color/96/papaya.png" },
+        { teks: "Melon", sub: "Me-lon", img: "https://img.icons8.com/color/96/melon.png" },
+        { teks: "Pir", sub: "Pir", img: "https://img.icons8.com/color/96/pear.png" },
+        { teks: "Ceri", sub: "Ce-ri", img: "https://img.icons8.com/color/96/cherry.png" },
+        { teks: "Kiwi", sub: "Ki-wi", img: "https://img.icons8.com/color/96/kiwi.png" },
+        { teks: "Kelapa", sub: "Ke-la-pa", img: "https://img.icons8.com/color/96/coconut.png" },
+        { teks: "Delima", sub: "De-li-ma", img: "https://img.icons8.com/color/96/pomegranate.png" },
+        { teks: "Plum", sub: "Plum", img: "https://img.icons8.com/color/96/plum.png" },
+        { teks: "Blueberry", sub: "Blue-ber-ri", img: "https://img.icons8.com/color/96/blueberry.png" },
+        { teks: "Raspberry", sub: "Rasp-ber-ri", img: "https://img.icons8.com/color/96/raspberry.png" },
+        { teks: "Aprikot", sub: "Ap-ri-kot", img: "https://img.icons8.com/color/96/apricot.png" },
+        { teks: "Leci", sub: "Le-ci", img: "https://img.icons8.com/color/96/lychee.png" },
+        { teks: "Buah Naga", sub: "Bu-ah Na-ga", img: "https://img.icons8.com/color/96/dragon-fruit.png" },
+        { teks: "Jeruk Nipis", sub: "Je-ruk Ni-pis", img: "https://img.icons8.com/color/96/lime.png" },
+        { teks: "Persik", sub: "Per-sik", img: "https://img.icons8.com/color/96/peach.png" }
+      ],
+      sayur: [
+        { teks: "Wortel", sub: "Wor-tel", img: "https://img.icons8.com/color/96/carrot.png" },
+        { teks: "Tomat", sub: "To-mat", img: "https://img.icons8.com/color/96/tomato.png" },
+        { teks: "Brokoli", sub: "Bro-ko-li", img: "https://img.icons8.com/color/96/broccoli.png" },
+        { teks: "Jagung", sub: "Ja-gung", img: "https://img.icons8.com/color/96/corn.png" },
+        { teks: "Bayam", sub: "Ba-yam", img: "https://img.icons8.com/color/96/spinach.png" },
+        { teks: "Terong", sub: "Te-rong", img: "https://img.icons8.com/color/96/eggplant.png" },
+        { teks: "Kentang", sub: "Ken-tang", img: "https://img.icons8.com/color/96/potato.png" },
+        { teks: "Kubis", sub: "Ku-bis", img: "https://img.icons8.com/color/96/cabbage.png" },
+        { teks: "Bawang Merah", sub: "Ba-wang Mer-Rah", img: "https://img.icons8.com/color/96/onion.png" },
+        { teks: "Cabai", sub: "Ca-bai", img: "https://img.icons8.com/color/96/chili-pepper.png" },
+        { teks: "Labu", sub: "La-bu", img: "https://img.icons8.com/color/96/pumpkin.png" },
+        { teks: "Paprika", sub: "Pa-pri-ka", img: "https://img.icons8.com/color/96/paprika.png" },
+        { teks: "Jamur", sub: "Ja-mur", img: "https://img.icons8.com/color/96/mushroom.png" },
+        { teks: "Timun", sub: "Ti-mun", img: "https://img.icons8.com/color/96/cucumber.png" },
+        { teks: "Lobak", sub: "Lo-bak", img: "https://img.icons8.com/color/96/radish.png" },
+        { teks: "Selada", sub: "Se-la-da", img: "https://img.icons8.com/color/96/lettuce.png" },
+        { teks: "Seledri", sub: "Se-le-dri", img: "https://img.icons8.com/color/96/celery.png" },
+        { teks: "Ubi", sub: "U-bi", img: "https://img.icons8.com/color/96/sweet-potato.png" },
+        { teks: "Asparagus", sub: "As-pa-ra-gus", img: "https://img.icons8.com/color/96/asparagus.png" },
+        { teks: "Kembang Kol", sub: "Kem-bang Kol", img: "https://img.icons8.com/color/96/cauliflower.png" },
+        { teks: "Buncis", sub: "Bun-cis", img: "https://img.icons8.com/color/96/peas.png" },     
+        { teks: "Sawi", sub: "Sa-wi", img: "https://img.icons8.com/color/96/bok-choy.png" },     
+        { teks: "Pare", sub: "Pa-re", img: "https://img.icons8.com/color/96/zucchini.png" },     
+        { teks: "Bawang Putih", sub: "Ba-wang Pu-tih", img: "https://img.icons8.com/color/96/garlic.png" }
+      ],
+      hewan: [
+        { teks: "Kucing", sub: "Ku-cing", img: "https://img.icons8.com/color/96/cat.png" },
+        { teks: "Anjing", sub: "An-jing", img: "https://img.icons8.com/color/96/dog.png" },
+        { teks: "Kelinci", sub: "Ke-lin-ci", img: "https://img.icons8.com/color/96/rabbit.png" },
+        { teks: "Gajah", sub: "Ga-jah", img: "https://img.icons8.com/color/96/elephant.png" },
+        { teks: "Lebah", sub: "Le-bah", img: "https://img.icons8.com/color/96/bee.png" }, 
+        { teks: "Singa", sub: "Si-nga", img: "https://img.icons8.com/color/96/lion.png" },
+        { teks: "Sapi", sub: "Sa-pi", img: "https://img.icons8.com/color/96/cow.png" },
+        { teks: "Kambing", sub: "Kam-bing", img: "https://img.icons8.com/color/96/goat.png" },
+        { teks: "Ayam", sub: "A-yam", img: "https://img.icons8.com/color/96/chicken.png" },
+        { teks: "Bebek", sub: "Be-bek", img: "https://img.icons8.com/color/96/duck.png" },
+        { teks: "Burung", sub: "Bu-rung", img: "https://img.icons8.com/color/96/bird.png" },
+        { teks: "Ikan", sub: "I-kan", img: "https://img.icons8.com/color/96/fish.png" },
+        { teks: "Jerapah", sub: "Je-ra-pah", img: "https://img.icons8.com/color/96/giraffe.png" },
+        { teks: "Paus", sub: "Pa-us", img: "https://img.icons8.com/color/96/whale.png" }, 
+        { teks: "Beruang", sub: "Be-ru-ang", img: "https://img.icons8.com/color/96/bear.png" },
+        { teks: "Kuda", sub: "Ku-da", img: "https://img.icons8.com/color/96/horse.png" },
+        { teks: "Domba", sub: "Dom-ba", img: "https://img.icons8.com/color/96/sheep.png" },
+        { teks: "Panda", sub: "Pan-da", img: "https://img.icons8.com/color/96/panda.png" },
+        { teks: "Burung Hantu", sub: "Bu-rung Han-tu", img: "https://img.icons8.com/color/96/owl.png" }, 
+        { teks: "Katak", sub: "Ka-tak", img: "https://img.icons8.com/color/96/frog.png" },
+        { teks: "Rusa", sub: "Ru-sa", img: "https://img.icons8.com/color/96/deer.png" },
+        { teks: "Tupai", sub: "Tu-pai", img: "https://img.icons8.com/color/96/squirrel.png" },
+        { teks: "Kupu-kupu", sub: "Ku-pu Ku-pu", img: "https://img.icons8.com/color/96/butterfly.png" },
+        { teks: "Kura-kura", sub: "Ku-ra Ku-ra", img: "https://img.icons8.com/color/96/turtle.png" }
+      ],
+      warna: [
+        { teks: "Merah", sub: "Me-rah", warnaCSS: "#ff4d4d" },
+        { teks: "Biru", sub: "Bi-ru", warnaCSS: "#2e90fa" },
+        { teks: "Kuning", sub: "Ku-ning", warnaCSS: "#fec84b" },
+        { teks: "Hijau", sub: "Hi-jau", warnaCSS: "#12b76a" },
+        { teks: "Jingga", sub: "Jing-ga", warnaCSS: "#f79009" },
+        { teks: "Ungu", sub: "Un-gu", warnaCSS: "#7a5af8" },
+        { teks: "Merah Muda", sub: "Me-rah Mu-da", warnaCSS: "#fda29b" },
+        { teks: "Cokelat", sub: "Co-ke-lat", warnaCSS: "#854d0e" },
+        { teks: "Hitam", sub: "Hi-tam", warnaCSS: "#101828" },
+        { teks: "Putih", sub: "Pu-tih", warnaCSS: "#ffffff" },
+        { teks: "Abu-abu", sub: "A-bu A-bu", warnaCSS: "#98a2b3" },
+        { teks: "Krem", sub: "Krem", warnaCSS: "#f5f5dc" },
+        { teks: "Pelangi", sub: "Pe-la-ngi", warnaCSS: "linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet)" }
+      ],
+    };
+    let currentKategoriMengenal = 'huruf';
+
+    const kataList = [
+  { id: 1, gambar: "<img src='https://img.icons8.com/color/128/cat.png'>", kata: "kucing", suku: ["ku", "cing"] },
+  { id: 2, gambar: "<img src='https://img.icons8.com/color/128/dog.png'>", kata: "anjing", suku: ["an", "jing"] },
+  { id: 3, gambar: "<img src='https://img.icons8.com/color/128/home.png'>", kata: "rumah", suku: ["ru", "mah"] },
+  { id: 4, gambar: "<img src='https://img.icons8.com/color/128/book.png'>", kata: "buku", suku: ["bu", "ku"] },
+  { id: 5, gambar: "<img src='https://img.icons8.com/color/128/pencil.png'>", kata: "pensil", suku: ["pen", "sil"] },
+  { id: 6, gambar: "<img src='https://img.icons8.com/color/128/apple.png'>", kata: "apel", suku: ["a", "pel"] },
+  { id: 7, gambar: "<img src='https://img.icons8.com/color/128/banana.png'>", kata: "pisang", suku: ["pi", "sang"] },
+  { id: 8, gambar: "<img src='https://img.icons8.com/color/128/car.png'>", kata: "mobil", suku: ["mo", "bil"] },
+  { id: 9, gambar: "<img src='https://img.icons8.com/color/128/elephant.png'>", kata: "gajah", suku: ["ga", "jah"] },
+  { id: 10, gambar: "<img src='https://img.icons8.com/color/128/cow.png'>", kata: "sapi", suku: ["sa", "pi"] },
+  { id: 11, gambar: "<img src='https://img.icons8.com/color/128/chicken.png'>", kata: "ayam", suku: ["a", "yam"] },
+  { id: 12, gambar: "<img src='https://img.icons8.com/color/128/fish.png'>", kata: "ikan", suku: ["i", "kan"] },
+  { id: 13, gambar: "<img src='https://img.icons8.com/color/128/duck.png'>", kata: "bebek", suku: ["be", "bek"] },
+  { id: 14, gambar: "<img src='https://img.icons8.com/color/128/tomato.png'>", kata: "tomat", suku: ["to", "mat"] },
+  { id: 15, gambar: "<img src='https://img.icons8.com/color/128/carrot.png'>", kata: "wortel", suku: ["wor", "tel"] },
+  { id: 16, gambar: "<img src='https://img.icons8.com/color/128/bicycle.png'>", kata: "sepeda", suku: ["se", "pe", "da"] },
+  { id: 17, gambar: "<span style='font-size: 102px; display: block; text-align: center;'>⚽</span>", kata: "bola", suku: ["bo", "la"] },
+  { id: 18, gambar: "<img src='https://img.icons8.com/color/128/cap.png'>", kata: "topi", suku: ["to", "pi"] },
+  { id: 19, gambar: "<img src='https://img.icons8.com/color/128/table.png'>", kata: "meja", suku: ["me", "ja"] },
+  { id: 20, gambar: "<img src='https://img.icons8.com/color/128/chair.png'>", kata: "kursi", suku: ["kur", "si"] }
+];
+
+   const kalimatList = [
+  { id: 1, gambar: "<img src='https://img.icons8.com/color/128/cook-male.png'>", teks: "ibu masak nasi" },
+  { id: 2, gambar: "<img src='https://img.icons8.com/color/128/soccer-ball.png'>", teks: "adik main bola" },
+  { id: 3, gambar: "<img src='https://img.icons8.com/color/128/school.png'>", teks: "saya pergi ke sekolah" },
+  { id: 4, gambar: "<img src='https://img.icons8.com/color/128/rain.png'>", teks: "hari ini hujan deras" },
+  { id: 5, gambar: "<img src='https://img.icons8.com/color/128/apple.png'>", teks: "saya suka buah apel" },
+  { id: 6, gambar: "<img src='https://img.icons8.com/color/128/book.png'>", teks: "rajin baca buku" },
+  { id: 7, gambar: "<img src='https://img.icons8.com/color/128/milk-bottle.png'>", teks: "adik minum susu" },
+  { id: 8, gambar: "<img src='https://img.icons8.com/color/128/bicycle.png'>", teks: "kakak naik sepeda" },
+  { id: 9, gambar: "<img src='https://img.icons8.com/color/128/cat.png'>", teks: "kucing tidur siang" },
+  { id: 10, gambar: "<img src='https://img.icons8.com/color/128/sun.png'>", teks: "matahari sangat cerah" },
+  { id: 11, gambar: "<img src='https://img.icons8.com/color/128/flower.png'>", teks: "bunga mawar merah" },
+  { id: 12, gambar: "<img src='https://img.icons8.com/color/128/teddy-bear.png'>", teks: "bapak beli mainan" }
+];
+    
+    // ========== BANK SOAL FILL THE BLANK ==========
+    const fillBlankData = [
+      { kalimat: ["Ibu", "memasak", "___", "di dapur"], jawaban: "nasi", pilihan: ["nasi", "buku", "kucing", "langit"] },
+      { kalimat: ["Adik", "membaca", "buku", "di", "___"], jawaban: "kamar", pilihan: ["kamar", "pohon", "laut", "angkasa"] },
+      { kalimat: ["Ayah", "___", "motor", "ke kantor"], jawaban: "mengendarai", pilihan: ["mengendarai", "memakan", "menyanyi", "tidur"] },
+      { kalimat: ["Kami", "belajar", "___", "setiap hari"], jawaban: "bersama", pilihan: ["bersama", "sendiri", "terbang", "berlari"] },
+      { kalimat: ["Kucing", "itu", "sangat", "___"], jawaban: "lucu", pilihan: ["lucu", "panas", "jauh", "tinggi"] },
+      { kalimat: ["Dia", "pergi", "ke", "___", "naik bus"], jawaban: "sekolah", pilihan: ["sekolah", "bulan", "hutan", "lautan"] },
+      { kalimat: ["Burung", "itu", "___", "tinggi", "di langit"], jawaban: "terbang", pilihan: ["terbang", "berenang", "merangkak", "tidur"] },
+      { kalimat: ["Nenek", "membuat", "kue", "yang", "___"], jawaban: "enak", pilihan: ["enak", "gelap", "besar", "jauh"] },
+      { kalimat: ["Andi", "___", "bola", "bersama teman-temannya"], jawaban: "menendang", pilihan: ["menendang", "membaca", "memasak", "menyanyi"] },
+      { kalimat: ["Pohon", "mangga", "itu", "___", "buahnya"], jawaban: "lebat", pilihan: ["lebat", "sunyi", "licin", "jarang"] },
+      { kalimat: ["Sinta", "menangis", "karena", "___"], jawaban: "sedih", pilihan: ["sedih", "tinggi", "cepat", "jauh"] },
+      { kalimat: ["Pak guru", "___", "pelajaran", "matematika"], jawaban: "mengajar", pilihan: ["mengajar", "memakan", "tidur", "berlari"] },
+      { kalimat: ["Langit", "malam", "penuh", "dengan", "___"], jawaban: "bintang", pilihan: ["bintang", "kucing", "meja", "buku"] },
+      { kalimat: ["Petani", "itu", "___", "padi", "di sawah"], jawaban: "menanam", pilihan: ["menanam", "membakar", "melempar", "membeli"] },
+      { kalimat: ["Kami", "bermain", "di", "___", "dekat rumah"], jawaban: "taman", pilihan: ["taman", "laut", "gunung", "udara"] },
+      { kalimat: ["Air", "mengalir", "dari", "___", "ke sungai"], jawaban: "pegunungan", pilihan: ["pegunungan", "kota", "meja", "langit"] },
+      { kalimat: ["Dokter", "memeriksa", "___", "pasien"], jawaban: "kesehatan", pilihan: ["kesehatan", "makanan", "warna", "suara"] },
+      { kalimat: ["Rudi", "___", "dengan gembira", "saat menang"], jawaban: "melompat", pilihan: ["melompat", "menangis", "tidur", "duduk"] },
+      { kalimat: ["Bunga", "mawar", "itu", "berwarna", "___"], jawaban: "merah", pilihan: ["merah", "keras", "besar", "jauh"] },
+      { kalimat: ["Rina", "minum", "___", "setiap pagi"], jawaban: "susu", pilihan: ["susu", "pasir", "kayu", "batu"] }
+    ];
+
+    // ========== BANK SOAL FILL SPOK ==========
+    const fillSpokData = [
+      {
+        gambar: "🍳",
+        kunci: { S: "Ibu", P: "memasak", O: "nasi goreng", K: "di dapur" },
+        acak: ["Ibu", "memasak", "nasi goreng", "di dapur", "Adik", "berlari", "di taman"]
+      },
+      {
+        gambar: "📚",
+        kunci: { S: "Andi", P: "membaca", O: "buku cerita", K: "di perpustakaan" },
+        acak: ["Andi", "membaca", "buku cerita", "di perpustakaan", "Sinta", "menyanyi", "di kelas"]
+      },
+      {
+        gambar: "⚽",
+        kunci: { S: "Mereka", P: "bermain", O: "bola", K: "di lapangan" },
+        acak: ["Mereka", "bermain", "bola", "di lapangan", "Ibu", "memasak", "di rumah"]
+      },
+      {
+        gambar: "🌧️",
+        kunci: { S: "Hujan", P: "turun", O: "deras", K: "sejak pagi" },
+        acak: ["Hujan", "turun", "deras", "sejak pagi", "Ayah", "pergi", "ke kantor"]
+      },
+      {
+        gambar: "🐕",
+        kunci: { S: "Anjing", P: "berlari", O: "kencang", K: "di halaman" },
+        acak: ["Anjing", "berlari", "kencang", "di halaman", "Kucing", "tidur", "di kasur"]
+      },
+      {
+        gambar: "👨‍🏫",
+        kunci: { S: "Pak guru", P: "mengajar", O: "matematika", K: "di kelas" },
+        acak: ["Pak guru", "mengajar", "matematika", "di kelas", "Murid", "menulis", "di papan"]
+      },
+      {
+        gambar: "🌺",
+        kunci: { S: "Bunga", P: "mekar", O: "indah", K: "di taman" },
+        acak: ["Bunga", "mekar", "indah", "di taman", "Pohon", "tumbuh", "di hutan"]
+      },
+      {
+        gambar: "🐟",
+        kunci: { S: "Nelayan", P: "menangkap", O: "ikan", K: "di laut" },
+        acak: ["Nelayan", "menangkap", "ikan", "di laut", "Petani", "menanam", "di sawah"]
+      },
+      {
+        gambar: "🚴",
+        kunci: { S: "Kakak", P: "bersepeda", O: "santai", K: "di taman" },
+        acak: ["Kakak", "bersepeda", "santai", "di taman", "Adik", "berlari", "di rumah"]
+      },
+      {
+        gambar: "🌟",
+        kunci: { S: "Bintang", P: "bersinar", O: "terang", K: "di malam hari" },
+        acak: ["Bintang", "bersinar", "terang", "di malam hari", "Matahari", "terbit", "di pagi hari"]
+      }
+    ];
+
+    // STATE FILL THE BLANK
+    let ftbIndex = 0;
+    let ftbSoalUrutan = [];
+    let ftbJawaban = {};    // { blank_0: "kata" }
+    let ftbShaking = false;
+    let ftbSkor = 0;
+    let ftbTotal = 0;
+
+    // STATE FILL SPOK
+    let spokIndex = 0;
+    let spokSoalUrutan = [];
+    let spokJawaban = {};   // { S: "kata", P: "kata", ... }
+    let spokShaking = "";   // slot mana yang lagi shake
+    let spokSkor = 0;
+    let spokTotal = 0;
+    // Touch drag state
+    let dragGhost = null;
+    let dragKata = null;
+    let dragFromSlot = null;
+
+    function initFtbUrutan() {
+      ftbSoalUrutan = [...Array(fillBlankData.length).keys()].sort(() => Math.random() - 0.5);
+      ftbIndex = 0; ftbSkor = 0; ftbTotal = 0;
+      ftbJawaban = {}; ftbShaking = false;
+    }
+    function initSpokUrutan() {
+      spokSoalUrutan = [...Array(fillSpokData.length).keys()].sort(() => Math.random() - 0.5);
+      spokIndex = 0; spokSkor = 0; spokTotal = 0;
+      spokJawaban = {}; spokShaking = "";
+    }
+
+    let allowedTabs = [];
+    let currentTab = "";
+
+    if (umurSiswa >= 5 && umurSiswa <= 7) {
+        allowedTabs = [ { id: 'mengenal_objek', label: '🎨 Menu Mengenal' } ];
+        currentTab = "mengenal_objek";
+    } else if (umurSiswa >= 8 && umurSiswa <= 11) {
+        allowedTabs = [
+            { id: 'mengeja', label: '🔊 Mengeja Kata' },
+            { id: 'baca_kata', label: '🎤 Baca Kata' }
+        ];
+        currentTab = "mengeja";
+    } else {
+        allowedTabs = [
+            { id: 'cerpen', label: '📖 Cerpen' },
+            { id: 'fill_blank', label: '✏️ Isi Kata' },
+            { id: 'fill_spok', label: '🧩 Susun SPOK' }
+        ];
+        currentTab = "cerpen";
+    }
+
+    // Navigasi Tracker
+    let currentMembacaIndex = 0;
+    let currentKalimatIndex = 0;
+    let currentEjaanIndex = 0;
+
+    // STATE GAME MENGEJA
+    let ejaanJawaban = [];
+    let ejaanPilihan = [];
+    let lastEjaanIndex = -1;
+    let wrongIndex = -1; // 🔥 State baru buat nandain slot mana yang lagi salah/geter
+    
+    // Speech Recognition Setup
+    let recognition = null;
+    let isRecording = false;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const hasMicSupport = SpeechRecognition !== undefined;
+    
+    if (hasMicSupport) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'id-ID';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+    }
+    
+    function cleanText(text) {
+      return text.toLowerCase().trim().replace(/[.,!?;:()\s]+/g, ' ').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
+    }
+
+    function getTabHtml() {
+        return `
+        <div style="background:#fff3e0; padding:8px; border-radius:20px; color:#c25d00; text-align:center; font-weight:bold; margin-bottom:15px; border:2px dashed #ffb347; font-size:0.9rem;">
+            🚀 Kategori Pembelajaran: Umur ${umurSiswa} Tahun
+        </div>
+        <div class="tab-nav">
+            ${allowedTabs.map(tab => `
+                <button class="tab-btn ${currentTab === tab.id ? 'active' : ''}" onclick="switchTab('${tab.id}')">${tab.label}</button>
+            `).join('')}
+        </div>
+        `;
+    }
+
+    // ========== RENDER TAB MENGENAL OBJEK (TINGKAT 1) ==========
+    function renderMengenalPage() {
+      const kategoriList = [
+        { id: 'huruf', label: '🔤 Huruf' },
+        { id: 'angka', label: '🔢 Angka' },
+        { id: 'buah', label: '🍎 Buah' },
+        { id: 'sayur', label: '🥦 Sayur' },
+        { id: 'hewan', label: '🐾 Hewan' },
+        { id: 'warna', label: '🎨 Warna' }
+      ];
+
+      let subNavHtml = `
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 25px;">
+          ${kategoriList.map(kat => `
+            <button class="ejaan-kata-btn ${currentKategoriMengenal === kat.id ? 'active' : ''}" 
+                    style="font-size:0.9rem; padding: 8px 16px; border-radius: 25px; cursor: pointer;"
+                    onclick="currentKategoriMengenal='${kat.id}'; renderMengenalPage()">
+              ${kat.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      let gridHtml = '';
+      let minWidth = '125px';
+
+      if (currentKategoriMengenal === 'huruf' && typeof alphabetData !== 'undefined') {
+          minWidth = '95px';
+          gridHtml = alphabetData.map(h => `
+              <div class="mengenal-card" 
+                   style="background: #ffffff; border: 2px solid #ffe0b2; border-radius: 14px; box-shadow: 0 4px 8px rgba(255, 140, 66, 0.05); padding: 15px 5px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; height: 95px; box-sizing: border-box; transition: transform 0.2s;" 
+                   onclick="speak('Ini huruf ${h.upper}')" 
+                   onmouseover="this.style.transform='scale(1.08)'; this.style.borderColor='#ff8c42';" 
+                   onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ffe0b2';">
+                <div style="font-size: 2.4rem; font-weight: bold; color: #ff8c42; letter-spacing: 1px;">
+                  ${h.upper}<span style="font-size: 1.8rem; color: #ffb347; font-weight: 600; margin-left: 3px;">${h.lower}</span>
+                </div>
+              </div>
+          `).join('');
+
+      } else if (currentKategoriMengenal === 'angka') {
+          minWidth = '95px';
+          let dataAngka = mengenalData.angka || [];
+          gridHtml = dataAngka.map(item => `
+              <div class="mengenal-card" 
+                   style="background: #ffffff; border: 2px solid #ffe0b2; border-radius: 14px; box-shadow: 0 4px 8px rgba(255, 140, 66, 0.05); padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; height: 95px; box-sizing: border-box; transition: transform 0.2s;" 
+                   onclick="speak('Ini angka ${item.teks}')" 
+                   onmouseover="this.style.transform='scale(1.08)'; this.style.borderColor='#ff8c42';" 
+                   onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ffe0b2';">
+                <div style="font-size: 2.4rem; font-weight: bold; color: #ff8c42; line-height: 1.1;">${item.teks}</div>
+                <div style="font-size: 0.85rem; font-weight: bold; color: #8B5E3C; margin-top: 2px;">${item.sub}</div>
+              </div>
+          `).join('');
+
+      } else if (currentKategoriMengenal === 'warna') {
+          minWidth = '125px';
+          let dataWarna = mengenalData.warna || [];
+          gridHtml = dataWarna.map(item => `
+              <div class="mengenal-card" 
+                   style="background: #ffffff; border: 2px solid #ffe0b2; border-radius: 16px; box-shadow: 0 4px 10px rgba(255, 140, 66, 0.08); padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; cursor: pointer; height: 160px; box-sizing: border-box; transition: transform 0.2s;" 
+                   onclick="speak('${item.teks}')"
+                   onmouseover="this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
+                <div style="font-size: 1.2rem; font-weight: bold; color: #ff8c42; line-height: 1;">${item.teks}</div>
+                <div style="height: 65px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
+                    <div class="kotak-warna-bocil" style="background: ${item.warnaCSS};"></div>
+                </div>
+                <div style="font-size:0.85rem; font-weight: 500; color:#8B5E3C; line-height: 1;">${item.sub}</div>
+              </div>
+          `).join('');
+
+      } else {
+          minWidth = '125px';
+          let dataAktif = mengenalData[currentKategoriMengenal] || [];
+          gridHtml = dataAktif.map(item => `
+              <div class="mengenal-card" 
+                   style="background: #ffffff; border: 2px solid #ffe0b2; border-radius: 16px; box-shadow: 0 4px 10px rgba(255, 140, 66, 0.08); padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; cursor: pointer; height: 160px; box-sizing: border-box; transition: transform 0.2s;" 
+                   onclick="speak('${item.teks}, ${item.sub}')"
+                   onmouseover="this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
+                <div style="font-size: 1.2rem; font-weight: bold; color: #ff8c42; line-height: 1;">${item.teks}</div>
+                <div style="height: 65px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
+                    <img src="${item.img}" style="max-width: 55px; max-height: 55px; object-fit: contain;">
+                </div>
+                <div style="font-size:0.85rem; font-weight: 500; color:#8B5E3C; line-height: 1;">${item.sub}</div>
+              </div>
+          `).join('');
+      }
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="reading-container" style="max-width: 900px; margin: 0 auto; padding: 15px;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+          ${subNavHtml}
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(${minWidth}, 1fr)); gap: 12px; padding: 5px;">
+            ${gridHtml}
+          </div>
+          
+          <p style="text-align:center; margin-top:25px; font-size:0.95rem; font-weight:bold; color:#c25d00;">
+            ✨ Klik kartu untuk mendengar suaranya! ✨
+          </p>
+        </div>
+      `;
+    }
+
+    // ========== RENDER TAB MENGEJA (TINGKATAN 2) ==========
+    function renderMengejaPage() {
+      const item = kataList[currentEjaanIndex];
+      
+      if (lastEjaanIndex !== currentEjaanIndex) {
+          ejaanJawaban = [];
+          wrongIndex = -1; // Reset marker salah
+          lastEjaanIndex = currentEjaanIndex;
+          
+          let bonusSukuKata = ["ma", "ba", "da", "li", "ta", "ca", "re", "ki", "bo", "na"];
+          let asli = [...item.suku];
+          let palsu = bonusSukuKata.filter(b => !asli.includes(b)).sort(() => 0.5 - Math.random()).slice(0, 4 - asli.length);
+          ejaanPilihan = [...asli, ...palsu].sort(() => 0.5 - Math.random());
+      }
+
+      // Render kotak slot jawaban anak
+      let slotHtml = item.suku.map((s, index) => {
+          if (index === wrongIndex) {
+              // 🔥 Render Merah & text hitam/merah tua pas geter salah
+              return `<div class="ejaan-suku-item shake-red"><span class="ejaan-suku-tulisan" style="color: #c62828;">${ejaanJawaban[index]}</span></div>`;
+          } else if (ejaanJawaban[index]) {
+              return `<div class="ejaan-suku-item" style="background: #c8e6c9; border-color: #2e7d32;"><span class="ejaan-suku-tulisan" style="color: #2e7d32;">${ejaanJawaban[index]}</span></div>`;
+          } else {
+              return `<div class="ejaan-suku-item" style="border: 3px dashed #ffb347; background: #fff;"><span class="ejaan-suku-tulisan" style="color: #ffb347;">?</span></div>`;
+          }
+      }).join('');
+
+      let tombolPilihanHtml = ejaanPilihan.map(suku => {
+          return `<button class="ejaan-kata-btn" style="font-size: 1.4rem; padding: 10px 20px;" onclick="pilihSukuKata('${suku}')">${suku}</button>`;
+      }).join('');
+
+      let isSelesai = ejaanJawaban.length === item.suku.length && wrongIndex === -1;
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="reading-container" style="max-width: 600px; margin: 0 auto;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+          
+          <div class="ejaan-container">
+            <div class="ejaan-gambar">${item.gambar}</div>
+            <div class="ejaan-suku-grid">${slotHtml}</div>
+            
+            ${isSelesai ? `
+              <div class="status status-success" onclick="speak('${item.kata}')" style="cursor:pointer;">
+                 <span style="font-size: 1.8rem; font-weight: bold;">🎉 ${item.kata.toUpperCase()}!</span>
+                 <p style="font-size: 0.9rem; margin-top: 5px;">Klik untuk dengar suaranya</p>
+              </div>
+            ` : `
+              <p style="font-weight: bold; color: #c25d00; margin-bottom: 10px;">Susun suku kata yang benar:</p>
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">${tombolPilihanHtml}</div>
+            `}
+
+            <div class="nav-buttons" style="margin-top: 25px;">
+              <button class="nav-btn" onclick="navigasiEjaan(-1)" ${currentEjaanIndex === 0 ? 'disabled' : ''}>⬅ Mundur</button>
+              <button class="nav-btn" style="background: #2e7d32;" onclick="navigasiEjaan(1)" ${currentEjaanIndex === kataList.length - 1 ? 'disabled' : ''}>Maju ➡</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 🔥 LOGIKA BARU PILIH SUKU KATA + DETEKSI SFX CUSTOM & GETER
+    function pilihSukuKata(suku) {
+        if (wrongIndex !== -1) return; // Kunci input tombol pas animasi geter salah jalan
+        
+        const item = kataList[currentEjaanIndex];
+        const slotAktifIndex = ejaanJawaban.length;
+        const targetBenar = item.suku[slotAktifIndex];
+        
+        if (suku === targetBenar) {
+            // JAWABAN BENAR
+            ejaanJawaban.push(suku);
+            
+            // Bunyi suara teneng custom dari lu lek
+            sfxBenar.currentTime = 0;
+            sfxBenar.play().catch(e => console.log("Audio play terhambat browser policy:", e));
+            
+            if (ejaanJawaban.length === item.suku.length) {
+                setTimeout(() => {
+                    speak(`Hebat! Dibaca, ${item.kata}`); 
+                }, 400);
+                updateReadingProgress(currentUser, 'membaca_mengeja');
+            }
+            renderMengejaPage();
+        } else {
+            // JAWABAN SALAH 
+            // Tetep kita ijinin masuk ke dalam slot data sementara biar visualnya keliatan
+            ejaanJawaban.push(suku);
+            wrongIndex = slotAktifIndex; // Tandai index slot ini bermasalah
+            
+            // Render perubahan biar slotnya dapet class .shake-red (geter + merah)
+            renderMengejaPage();
+            
+            // Bunyi suara tenot custom dari lu lek
+            sfxSalah.currentTime = 0;
+            sfxSalah.play().catch(e => console.log("Audio play terhambat browser policy:", e));
+            
+            // Kasih jeda geter berjalan selama 800ms, trus cabut lagi jawaban salahnya
+            setTimeout(() => {
+                ejaanJawaban.pop(); // Hapus item salah barusan
+                wrongIndex = -1;    // Reset status eror
+                renderMengejaPage(); // Render ulang biar slotnya kosong lagi (?)
+            }, 800);
+        }
+    }
+
+    function navigasiEjaan(arah) {
+        currentEjaanIndex += arah;
+        renderMengejaPage();
+    }
+
+    // ========== RENDER TAB MEMBACA (TINGKATAN 3 & MIC BACA) ==========
+    function renderTesMembaca() {
+      let isKalimat = currentTab === 'baca_kalimat';
+      let item = isKalimat ? kalimatList[currentKalimatIndex] : kataList[currentMembacaIndex];
+      let targetText = isKalimat ? item.teks : item.kata;
+      
+      document.getElementById("mainContent").innerHTML = `
+        <div class="reading-container" style="max-width: 600px; margin: 0 auto;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+          
+          <div class="membaca-section">
+            <div class="membaca-gambar">${item.gambar || ''}</div>
+            <div class="membaca-teks ${isKalimat ? 'kalimat' : ''}">${targetText.toUpperCase()}</div>
+          </div>
+          
+          <button id="micBtn" class="mic-btn" onclick="startListening('${targetText}')">🎤</button>
+          <div id="status" class="status status-listening" style="background:#f5f5f5; color:#666;">✨ Klik tombol mic lalu bacalah!</div>
+          
+          <div class="nav-buttons">
+            <button class="nav-btn" onclick="prevTesMembaca()" ${isKalimat ? (currentKalimatIndex === 0 ? 'disabled' : '') : (currentMembacaIndex === 0 ? 'disabled' : '')}>⬅ Mundur</button>
+            <button class="nav-btn" onclick="nextTesMembaca()" ${isKalimat ? (currentKalimatIndex === kalimatList.length - 1 ? 'disabled' : '') : (currentMembacaIndex === kataList.length - 1 ? 'disabled' : '')}>Maju ➡</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== MIC RECORDING & SPEECH RECOGNITION ==========
+    function startListening(targetText) {
+      if (!hasMicSupport) {
+        let st = document.getElementById("status");
+        st.innerHTML = "❌ Browser/HP tidak mendukung fitur suara";
+        st.className = "status status-error";
+        return;
+      }
+      if (isRecording) return;
+      
+      isRecording = true;
+      const micBtn = document.getElementById("micBtn");
+      micBtn.classList.add("recording");
+      document.getElementById("status").innerHTML = "🎤 Dengarkan... Bacakan dengan lantang!";
+      document.getElementById("status").className = "status status-listening";
+      
+      recognition.start();
+      
+      recognition.onresult = (event) => {
+        const transcript = cleanText(event.results[0][0].transcript);
+        const validasi = cleanText(targetText);
+        const isCorrect = transcript.includes(validasi) || validasi.includes(transcript);
+        
+        if (isCorrect) {
+          document.getElementById("status").innerHTML = `✅ Pintar! Kedengarannya: "${transcript}"`;
+          document.getElementById("status").className = "status status-success";
+          speak(`Hebat! Kamu berhasil membaca ${validasi}`);
+          updateReadingProgress(currentUser, isKalimat ? 'membaca_kalimat' : 'membaca_kata');
+        } else {
+          document.getElementById("status").innerHTML = `❌ Hampir! Kedengarannya: "${transcript}".`;
+          document.getElementById("status").className = "status status-error";
+          speak(`Kamu bilang ${transcript}, ayo coba lagi baca ${validasi}`);
+        }
+      };
+      
+      recognition.onerror = () => {
+        document.getElementById("status").innerHTML = "❌ Suara tidak terdengar jelas, coba lagi!";
+        document.getElementById("status").className = "status status-error";
+      };
+      
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+      };
+    }
+    
+    function nextTesMembaca() {
+      let isKalimat = currentTab === 'baca_kalimat';
+      if (isKalimat && currentKalimatIndex < kalimatList.length - 1) currentKalimatIndex++;
+      if (!isKalimat && currentMembacaIndex < kataList.length - 1) currentMembacaIndex++;
+      renderTesMembaca();
+    }
+    
+    function prevTesMembaca() {
+      let isKalimat = currentTab === 'baca_kalimat';
+      if (isKalimat && currentKalimatIndex > 0) currentKalimatIndex--;
+      if (!isKalimat && currentMembacaIndex > 0) currentMembacaIndex--;
+      renderTesMembaca();
+    }
+    
+    // ========== FILL THE BLANK ==========
+    function renderFillBlank() {
+      if (ftbSoalUrutan.length === 0) initFtbUrutan();
+      const soal = fillBlankData[ftbSoalUrutan[ftbIndex]];
+      const totalSoal = fillBlankData.length;
+
+      // Bangun kalimat dengan slot blank
+      let blankCount = 0;
+      let kalimatHtml = soal.kalimat.map((kata, i) => {
+        if (kata === "___") {
+          const val = ftbJawaban["blank_" + i];
+          const shakeClass = (ftbShaking && ftbShaking === "blank_" + i) ? " shake-red" : "";
+          const filledClass = val ? " filled" : "";
+          return `<span class="ftb-blank${filledClass}${shakeClass}" id="ftb_slot_${i}">${val || "___"}</span>`;
+        }
+        return `<span>${kata}</span>`;
+      }).join(" ");
+
+      // Cek apakah semua blank sudah terisi dengan benar
+      const semuaBenar = soal.kalimat.every((kata, i) => {
+        if (kata !== "___") return true;
+        return ftbJawaban["blank_" + i] === soal.jawaban;
+      });
+
+      // Pilihan yang sudah dipakai
+      const usedWords = Object.values(ftbJawaban);
+
+      let pilihanHtml = soal.pilihan.map(p => {
+        const dipakai = usedWords.includes(p);
+        return `<button class="ftb-pilihan-btn${dipakai ? ' used' : ''}" onclick="ftbPilih('${p}')">${p}</button>`;
+      }).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="reading-container" style="max-width:620px; margin:0 auto;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+          <div class="ftb-container">
+            <div style="text-align:center; margin-bottom:12px;">
+              <span style="background:#fff3e0; border-radius:20px; padding:5px 16px; font-size:0.85rem; color:#c25d00; font-weight:bold;">
+                Soal ${ftbIndex + 1} / ${totalSoal}
+              </span>
+            </div>
+            <div class="ftb-soal-box">${kalimatHtml}</div>
+
+            ${semuaBenar
+              ? `<div style="background:#c8e6c9; border-radius:30px; padding:15px; text-align:center; font-size:1.2rem; font-weight:bold; color:#2e7d32; cursor:pointer;" onclick="speak('${soal.kalimat.join(' ').replace('___', soal.jawaban)}')">
+                   🎉 Benar! Klik untuk dengar 🔊
+                 </div>`
+              : `<p style="text-align:center; font-weight:bold; color:#c25d00; margin-bottom:8px;">Pilih kata yang tepat:</p>
+                 <div class="ftb-pilihan-grid">${pilihanHtml}</div>`
+            }
+
+            <div class="ftb-skor">⭐ Skor: ${ftbSkor} | Benar: ${ftbTotal} soal</div>
+            <div class="ftb-nav">
+              <button class="ftb-nav-btn" onclick="ftbNav(-1)" ${ftbIndex === 0 ? 'disabled' : ''}>⬅ Mundur</button>
+              <button class="ftb-nav-btn next" onclick="ftbNav(1)" ${ftbIndex === totalSoal - 1 ? 'disabled' : ''}>Maju ➡</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function ftbPilih(kata) {
+      if (ftbShaking) return;
+      const soal = fillBlankData[ftbSoalUrutan[ftbIndex]];
+
+      // Cari blank yang belum terisi
+      let slotKey = null;
+      soal.kalimat.forEach((k, i) => {
+        if (k === "___" && !ftbJawaban["blank_" + i]) slotKey = "blank_" + i;
+      });
+      if (!slotKey) return;
+
+      if (kata === soal.jawaban) {
+        ftbJawaban[slotKey] = kata;
+        ftbSkor++;
+        ftbTotal++;
+        updateFillBlankProgress(currentUser);
+        sfxBenar.currentTime = 0;
+        sfxBenar.play().catch(e => {});
+        renderFillBlank();
+      } else {
+        // Shake merah sementara
+        ftbShaking = slotKey;
+        ftbJawaban[slotKey] = kata;
+        renderFillBlank();
+        sfxSalah.currentTime = 0;
+        sfxSalah.play().catch(e => {});
+        setTimeout(() => {
+          delete ftbJawaban[slotKey];
+          ftbShaking = false;
+          renderFillBlank();
+        }, 800);
+      }
+    }
+
+    function ftbNav(arah) {
+      ftbIndex = Math.max(0, Math.min(fillBlankData.length - 1, ftbIndex + arah));
+      ftbJawaban = {};
+      ftbShaking = false;
+      renderFillBlank();
+    }
+
+    // ========== FILL SPOK (DRAG & DROP) ==========
+    function renderFillSpok() {
+      if (spokSoalUrutan.length === 0) initSpokUrutan();
+      const soal = fillSpokData[spokSoalUrutan[spokIndex]];
+      const slotKeys = ["S", "P", "O", "K"];
+      const labelMap = { S: "Subjek (S)", P: "Predikat (P)", O: "Objek (O)", K: "Keterangan (K)" };
+      const totalSoal = fillSpokData.length;
+
+      // Shuffle kata bank tiap soal baru (simpan ke state biar gak re-shuffle tiap render)
+      if (!spokJawaban._kataBank) {
+        spokJawaban._kataBank = [...soal.acak].sort(() => Math.random() - 0.5);
+      }
+      const kataBank = spokJawaban._kataBank;
+
+      // Kata yang sudah di-drop ke slot
+      const usedWords = slotKeys.map(k => spokJawaban[k]).filter(Boolean);
+
+      // Cek semua slot terisi dengan benar
+      const semuaBenar = slotKeys.every(k => spokJawaban[k] === soal.kunci[k]);
+
+      // Render slot
+      let labelHtml = slotKeys.map(k => `<div class="spok-label">${labelMap[k]}</div>`).join("");
+      let slotHtml = slotKeys.map(k => {
+        const val = spokJawaban[k];
+        const shakeClass = spokShaking === k ? " shake-red" : "";
+        const filledClass = (val && spokJawaban[k] === soal.kunci[k]) ? " filled" : (val ? " shake-red" : "");
+        // Kalau shaking override
+        const cls = spokShaking === k ? " shake-red" : (val && val === soal.kunci[k] ? " filled" : (val ? "" : ""));
+        return `<div class="spok-slot${cls}" 
+                     id="spok_slot_${k}"
+                     data-slot="${k}"
+                     ondragover="spokDragOver(event)"
+                     ondrop="spokDrop(event, '${k}')"
+                     ondragleave="spokDragLeave(event)">
+                  ${val || `<span style="color:#b0bec5; font-size:0.85rem;">${k}</span>`}
+                </div>`;
+      }).join("");
+
+      // Render kata bank (yang belum dipakai tampil normal, sudah dipakai disembunyikan)
+      let kataBankHtml = kataBank.map((kata, idx) => {
+        const dipakai = usedWords.includes(kata);
+        return `<div class="spok-kata${dipakai ? ' used' : ''}" 
+                     draggable="true"
+                     data-kata="${kata}"
+                     id="spok_kata_${idx}"
+                     ondragstart="spokDragStart(event, '${kata}', null)"
+                     ondragend="spokDragEnd(event)">
+                  ${kata}
+                </div>`;
+      }).join("");
+
+      document.getElementById("mainContent").innerHTML = `
+        <div class="reading-container" style="max-width:650px; margin:0 auto;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+          <div class="spok-container">
+            <div style="text-align:center; margin-bottom:10px;">
+              <span style="background:#e8eaf6; border-radius:20px; padding:5px 16px; font-size:0.85rem; color:#3949ab; font-weight:bold;">
+                Soal ${spokIndex + 1} / ${totalSoal}
+              </span>
+            </div>
+            <div class="spok-gambar">${soal.gambar}</div>
+            <p style="text-align:center; color:#3949ab; font-weight:bold; margin-bottom:12px; font-size:0.95rem;">
+              Drag & drop kata ke slot yang tepat!
+            </p>
+
+            <div class="spok-label-row">${labelHtml}</div>
+            <div class="spok-slot-row">${slotHtml}</div>
+
+            ${semuaBenar
+              ? `<div style="background:#c8e6c9; border-radius:30px; padding:15px; text-align:center; font-size:1.1rem; font-weight:bold; color:#2e7d32; cursor:pointer;"
+                      onclick="speak('${Object.values(soal.kunci).join(' ')}')">
+                   🎉 Kalimat SPOK sempurna! Klik untuk dengar 🔊
+                 </div>`
+              : `<div class="spok-kata-bank">${kataBankHtml}</div>`
+            }
+
+            <div class="spok-skor">⭐ Skor: ${spokSkor} | Benar: ${spokTotal} soal</div>
+            <div class="spok-nav">
+              <button class="spok-nav-btn" onclick="spokNav(-1)" ${spokIndex === 0 ? 'disabled' : ''}>⬅ Mundur</button>
+              <button class="spok-nav-btn next" onclick="spokNav(1)" ${spokIndex === totalSoal - 1 ? 'disabled' : ''}>Maju ➡</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Pasang touch drag listener setelah render
+      document.querySelectorAll(".spok-kata:not(.used)").forEach(el => {
+        el.addEventListener("touchstart", spokTouchStart, { passive: false });
+      });
+    }
+
+    // --- DRAG & DROP (MOUSE) ---
+    let draggedKata = null;
+    let draggedFromSlot = null;
+
+    function spokDragStart(e, kata, fromSlot) {
+      draggedKata = kata;
+      draggedFromSlot = fromSlot;
+      e.currentTarget.classList.add("dragging");
+    }
+    function spokDragEnd(e) {
+      e.currentTarget.classList.remove("dragging");
+    }
+    function spokDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("dragover");
+    }
+    function spokDragLeave(e) {
+      e.currentTarget.classList.remove("dragover");
+    }
+    function spokDrop(e, slotKey) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("dragover");
+      if (!draggedKata) return;
+      spokCekJawaban(slotKey, draggedKata);
+      draggedKata = null;
+      draggedFromSlot = null;
+    }
+
+    // --- TOUCH DRAG (HP) ---
+    function spokTouchStart(e) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const kata = el.getAttribute("data-kata");
+      dragKata = kata;
+
+      // Buat ghost element
+      dragGhost = document.createElement("div");
+      dragGhost.className = "spok-drag-ghost";
+      dragGhost.innerText = kata;
+      document.body.appendChild(dragGhost);
+
+      const t = e.touches[0];
+      dragGhost.style.left = t.clientX + "px";
+      dragGhost.style.top = t.clientY + "px";
+
+      document.addEventListener("touchmove", spokTouchMove, { passive: false });
+      document.addEventListener("touchend", spokTouchEnd);
+    }
+
+    function spokTouchMove(e) {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (dragGhost) {
+        dragGhost.style.left = t.clientX + "px";
+        dragGhost.style.top = t.clientY + "px";
+      }
+      // Highlight slot di bawah jari
+      document.querySelectorAll(".spok-slot").forEach(slot => slot.classList.remove("dragover"));
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const slot = el?.closest(".spok-slot");
+      if (slot) slot.classList.add("dragover");
+    }
+
+    function spokTouchEnd(e) {
+      document.removeEventListener("touchmove", spokTouchMove);
+      document.removeEventListener("touchend", spokTouchEnd);
+
+      if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+      document.querySelectorAll(".spok-slot").forEach(slot => slot.classList.remove("dragover"));
+
+      const t = e.changedTouches[0];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const slot = el?.closest(".spok-slot");
+      if (slot && dragKata) {
+        spokCekJawaban(slot.getAttribute("data-slot"), dragKata);
+      }
+      dragKata = null;
+    }
+
+    function spokCekJawaban(slotKey, kata) {
+      if (spokShaking) return;
+      const soal = fillSpokData[spokSoalUrutan[spokIndex]];
+
+      // Jika slot sudah benar, jangan override
+      if (spokJawaban[slotKey] === soal.kunci[slotKey]) return;
+
+      if (soal.kunci[slotKey] === kata) {
+        spokJawaban[slotKey] = kata;
+        // Bunyi benar tiap slot yang tepat
+        sfxBenar.currentTime = 0;
+        sfxBenar.play().catch(e => {});
+        // Cek kalau semua benar
+        const semuaBenar = ["S","P","O","K"].every(k => spokJawaban[k] === soal.kunci[k]);
+        if (semuaBenar) {
+          spokSkor++;
+          spokTotal++;
+          updateSpokProgress(currentUser);
+        }
+        renderFillSpok();
+      } else {
+        // Shake merah
+        spokShaking = slotKey;
+        spokJawaban[slotKey] = kata;
+        renderFillSpok();
+        sfxSalah.currentTime = 0;
+        sfxSalah.play().catch(e => {});
+        setTimeout(() => {
+          delete spokJawaban[slotKey];
+          spokShaking = "";
+          renderFillSpok();
+        }, 800);
+      }
+    }
+
+    function spokNav(arah) {
+      spokIndex = Math.max(0, Math.min(fillSpokData.length - 1, spokIndex + arah));
+      spokJawaban = {};
+      spokShaking = "";
+      renderFillSpok();
+    }
+
+    // ========== BANK CERPEN ==========
+    // Dipakai di tingkat 2 (8-11) dan tingkat 3 (12-15)
+    // tingkat 2: cerpen lebih pendek & sederhana
+    // tingkat 3: cerpen lebih panjang & kaya kosakata
+    const cerpenData = {
+      tingkat2: [
+        {
+          judul: "Kucing Kecil yang Hilang",
+          gambar: "🐱",
+          isi: [
+            "Suatu pagi, Budi menemukan seekor kucing kecil di depan rumahnya. Kucing itu berwarna oranye dengan bercak putih di dahinya. Ia tampak lapar dan ketakutan.",
+            "Budi segera membawanya masuk dan memberinya makan. Kucing itu makan dengan lahap. Setelah kenyang, ia mulai bermain dengan Budi.",
+            "Budi menamainya Si Oranye. Setiap hari, mereka bermain bersama di halaman. Ibu Budi pun senang melihat Budi punya teman baru.",
+            "Seminggu kemudian, seorang anak tetangga datang. Ternyata Si Oranye adalah kucingnya yang hilang! Budi sedih, tapi ia tahu harus mengembalikannya.",
+            "Anak itu berterima kasih kepada Budi. Sebagai rasa syukur, ia mengajak Budi bermain setiap sore. Budi pun mendapat teman baru yang baik."
+          ],
+          pertanyaan: [
+            { soal: "Di mana Budi menemukan kucing itu?", jawab: "Di depan rumahnya" },
+            { soal: "Apa warna kucing yang ditemukan Budi?", jawab: "Oranye dengan bercak putih" },
+            { soal: "Apa nama yang diberikan Budi untuk kucing itu?", jawab: "Si Oranye" }
+          ]
+        },
+        {
+          judul: "Pohon Mangga Nenek",
+          gambar: "🥭",
+          isi: [
+            "Di halaman rumah Nenek Sari, tumbuh sebatang pohon mangga yang sudah sangat tua. Pohon itu ditanam oleh kakek sewaktu masih muda.",
+            "Setiap musim panen, pohon mangga itu berbuah lebat. Seluruh keluarga berkumpul untuk memetik mangga bersama-sama. Anak-anak berebut mangga yang jatuh.",
+            "Rini sangat suka mangga Nenek Sari. Rasanya manis dan segar, berbeda dengan mangga yang dijual di pasar. Ia selalu membantu nenek memilah mangga.",
+            "Suatu hari, ada orang yang ingin membeli pohon itu untuk ditebang. Nenek menolak dengan tegas. Pohon itu bukan sekadar pohon, melainkan kenangan bersama kakek.",
+            "Rini lega mendengarnya. Ia berjanji akan merawat pohon mangga itu bersama nenek sampai besar nanti."
+          ],
+          pertanyaan: [
+            { soal: "Siapa yang menanam pohon mangga itu?", jawab: "Kakek" },
+            { soal: "Mengapa rasa mangga Nenek Sari berbeda?", jawab: "Karena pohonnya sudah sangat tua dan istimewa" },
+            { soal: "Mengapa Nenek menolak menjual pohon itu?", jawab: "Karena pohon itu kenangan bersama kakek" }
+          ]
+        },
+        {
+          judul: "Lomba Lari Sekolah",
+          gambar: "🏃",
+          isi: [
+            "Hari ini ada lomba lari di sekolah Dani. Semua murid kelas empat boleh ikut. Dani sangat bersemangat meski belum pernah ikut lomba sebelumnya.",
+            "Saat peluit ditiup, Dani berlari sekencang mungkin. Di tengah jalan, ia tersandung dan hampir jatuh. Tapi ia bangkit dan terus berlari.",
+            "Di garis akhir, Dani tidak menang. Ia menempati urutan keempat. Napasnya ngos-ngosan. Teman-temannya bertepuk tangan untuknya.",
+            "Bu Guru menghampiri Dani. 'Kamu sangat berani, Dani. Jatuh tapi tetap lanjut itu lebih hebat dari menang,' katanya.",
+            "Dani tersenyum. Ia tidak membawa medali, tapi ia pulang dengan perasaan bangga pada dirinya sendiri."
+          ],
+          pertanyaan: [
+            { soal: "Apa yang terjadi pada Dani di tengah lomba?", jawab: "Ia tersandung dan hampir jatuh" },
+            { soal: "Urutan berapa Dani sampai di garis akhir?", jawab: "Keempat" },
+            { soal: "Apa pesan Bu Guru untuk Dani?", jawab: "Bangkit setelah jatuh lebih hebat dari menang" }
+          ]
+        }
+      ],
+      tingkat3: [
+        {
+          judul: "Mimpi Seorang Tukang Becak",
+          gambar: "🛺",
+          isi: [
+            "Pak Hasan mengayuh becaknya setiap hari dari subuh sampai menjelang magrib. Tubuhnya kurus tapi kakinya kuat seperti baja. Ia tidak pernah mengeluh, meski penghasilan hari itu kadang tidak cukup untuk besok.",
+            "Anaknya, Reza, tahu betapa kerasnya kerja ayahnya. Setiap pagi ia melihat Pak Hasan melipat sarungnya rapi, memakai sandal kulit yang sudah menipis, lalu mendorong becak ke jalan.",
+            "Suatu sore, Reza menunjukkan rapor semester dengan nilai tertinggi di kelas. Pak Hasan menerimanya dengan tangan yang kasar dan penuh kapalan. Matanya menelusuri angka-angka itu perlahan.",
+            "'Kamu tidak perlu jadi tukang becak seperti Bapak,' kata Pak Hasan akhirnya. Suaranya tidak sedih, malah terdengar bangga. 'Tapi kamu harus tahu, tidak ada pekerjaan yang hina selama halal.'",
+            "Reza mengangguk. Ia baru mengerti bahwa nilai di rapor bukan miliknya sendiri — ada keringat Pak Hasan di balik setiap angkanya."
+          ],
+          pertanyaan: [
+            { soal: "Apa pekerjaan Pak Hasan?", jawab: "Tukang becak" },
+            { soal: "Apa yang ditunjukkan Reza kepada ayahnya?", jawab: "Rapor dengan nilai tertinggi di kelas" },
+            { soal: "Apa pesan Pak Hasan kepada Reza tentang pekerjaan?", jawab: "Tidak ada pekerjaan yang hina selama halal" }
+          ]
+        },
+        {
+          judul: "Perpustakaan di Bawah Jembatan",
+          gambar: "📚",
+          isi: [
+            "Di bawah jembatan tua di pinggir kota, ada sebuah rak buku kecil yang dibuat dari palet kayu bekas. Tidak ada penjaganya. Tidak ada jam buka. Siapa pun boleh membaca, siapa pun boleh menitipkan buku.",
+            "Nisa pertama kali menemukannya secara tidak sengaja, saat hujan memaksanya berteduh di sana. Ia mengambil satu buku tipis berjudul 'Perjalanan Jauh' dan membacanya sampai hujan reda.",
+            "Besoknya ia kembali, membawa dua buku dari rumah sebagai gantinya. Minggu berikutnya ia datang lagi, dan bertemu seorang kakek tua yang ternyata adalah orang yang membangun rak itu dua puluh tahun lalu.",
+            "'Saya tidak punya uang untuk mendirikan perpustakaan,' kata kakek itu. 'Tapi saya punya buku. Jadi saya taruh di sini, biar siapa saja bisa pinjam.'",
+            "Nisa pulang dengan satu buku baru dan satu pelajaran yang tidak ada di sekolah mana pun — bahwa berbagi tidak selalu butuh gedung."
+          ],
+          pertanyaan: [
+            { soal: "Di mana letak perpustakaan kecil itu?", jawab: "Di bawah jembatan tua di pinggir kota" },
+            { soal: "Bagaimana Nisa pertama kali menemukan perpustakaan itu?", jawab: "Secara tidak sengaja saat berteduh dari hujan" },
+            { soal: "Apa pelajaran yang Nisa dapatkan dari kakek tersebut?", jawab: "Berbagi tidak selalu butuh gedung atau banyak uang" }
+          ]
+        },
+        {
+          judul: "Kelas Terakhir Bu Ratna",
+          gambar: "👩‍🏫",
+          isi: [
+            "Bu Ratna sudah mengajar di sekolah itu selama tiga puluh dua tahun. Hari Jumat ini adalah hari terakhirnya sebelum pensiun. Ia datang lebih awal dari biasanya, merapikan meja, mengelap papan tulis, dan duduk sebentar dalam keheningan.",
+            "Murid-muridnya tidak tahu hari itu hari terakhirnya. Bu Ratna memang sengaja tidak memberitahu. Ia ingin mengajar seperti biasa, tanpa tangis dan pelukan berlebihan.",
+            "Tapi di tengah pelajaran, salah satu murid berdiri dan berkata, 'Bu, kami tahu ini hari terakhir Ibu.' Seluruh kelas hening. Lalu satu per satu mereka mengeluarkan selembar kertas — surat yang mereka tulis diam-diam.",
+            "Bu Ratna membaca surat-surat itu satu per satu. Beberapa kalimat membuat tangannya berhenti sejenak. Ada yang menulis: 'Ibu yang pertama percaya kalau saya bisa.'",
+            "Di akhir kelas, Bu Ratna tidak berkata banyak. Ia hanya berdiri di depan pintu, memandang ruangan itu sekali lagi, lalu tersenyum. Tiga puluh dua tahun terasa cukup, dan sekaligus tidak pernah cukup."
+          ],
+          pertanyaan: [
+            { soal: "Sudah berapa lama Bu Ratna mengajar di sekolah itu?", jawab: "Tiga puluh dua tahun" },
+            { soal: "Mengapa Bu Ratna tidak memberitahu muridnya bahwa itu hari terakhirnya?", jawab: "Agar bisa mengajar seperti biasa tanpa tangis berlebihan" },
+            { soal: "Apa yang murid-murid persiapkan secara diam-diam?", jawab: "Surat yang mereka tulis untuk Bu Ratna" }
+          ]
+        },
+        {
+          judul: "Surat untuk Ayah",
+          gambar: "✉️",
+          isi: [
+            "Sudah tiga bulan Ayah bekerja di luar kota. Setiap minggu ia menelepon, tapi Laila merasa itu tidak cukup. Ada banyak hal yang ingin ia ceritakan langsung.",
+            "Suatu malam, Laila memutuskan untuk menulis surat. Ia tahu Ayah suka membaca. Ia ambil kertas terbaik dari laci mejanya dan mulai menulis perlahan.",
+            "Ia ceritakan semua hal kecil yang mungkin terdengar biasa — bagaimana ia belajar membuat nasi goreng bersama Ibu, bagaimana kucingnya tidur di atas buku pelajarannya, bagaimana ia akhirnya bisa mengerjakan soal matematika yang susah.",
+            "Laila melipat surat itu dengan rapi, lalu memasukkannya ke amplop berwarna biru — warna kesukaan Ayah. Ia minta Ibu mengirimkannya besok pagi.",
+            "Seminggu kemudian, Ayah menelepon dengan suara berbeda dari biasanya. 'Ayah baca suratmu berkali-kali, La,' katanya pelan. 'Ayah jadi semangat kerja.' Laila menggenggam telepon erat-erat, matanya sedikit basah."
+          ],
+          pertanyaan: [
+            { soal: "Mengapa Laila memilih menulis surat daripada menelepon?", jawab: "Karena ada banyak hal yang ingin diceritakan secara mendalam" },
+            { soal: "Apa warna amplop yang dipilih Laila dan mengapa?", jawab: "Biru, karena itu warna kesukaan Ayah" },
+            { soal: "Bagaimana reaksi Ayah setelah membaca surat Laila?", jawab: "Ayah membacanya berkali-kali dan jadi lebih semangat bekerja" }
+          ]
+        },
+        {
+          judul: "Warung Kecil di Ujung Gang",
+          gambar: "🏪",
+          isi: [
+            "Setiap pagi sebelum sekolah, Farid selalu mampir ke warung Bu Minah di ujung gang. Bukan hanya untuk jajan, tapi juga untuk mendengar cerita Bu Minah tentang kampung ini dulu.",
+            "Bu Minah sudah berjualan lebih dari empat puluh tahun. Tangannya keriput tapi matanya masih tajam. Ia hafal nama semua anak yang pernah jajan di warungnya.",
+            "Suatu hari, Farid mendengar kabar bahwa gang itu akan digusur untuk pembangunan jalan baru. Bu Minah hanya diam ketika diberitahu. Ia menyeka tangan ke celemek tuanya.",
+            "'Warung bisa pindah, tapi kenangan tidak kemana-mana,' kata Bu Minah akhirnya, sambil menyodorkan gorengan gratis untuk Farid.",
+            "Farid menerima gorengan itu dan duduk sebentar. Ia baru sadar bahwa selama ini ia tidak hanya membeli jajan — ia membeli waktu, dan itu jauh lebih berharga."
+          ],
+          pertanyaan: [
+            { soal: "Selain jajan, apa alasan Farid selalu mampir ke warung Bu Minah?", jawab: "Untuk mendengar cerita Bu Minah tentang kampung" },
+            { soal: "Sudah berapa lama Bu Minah berjualan?", jawab: "Lebih dari empat puluh tahun" },
+            { soal: "Apa makna kalimat 'Warung bisa pindah, tapi kenangan tidak kemana-mana'?", jawab: "Tempat bisa berubah tapi pengalaman dan kenangan tetap ada" }
+          ]
+        },
+        {
+          judul: "Hujan Pertama",
+          gambar: "🌧️",
+          isi: [
+            "Sudah dua bulan tidak hujan. Sawah-sawah mulai retak, dan sumur warga menipis airnya. Pak Tarno setiap hari melihat langit dengan harap yang semakin susut.",
+            "Anak-anak di desa itu tidak banyak tahu soal kekeringan. Yang mereka tahu, bermain di bawah terik matahari tidak lagi menyenangkan. Tanah terlalu panas untuk berlari.",
+            "Sore itu, awan gelap muncul dari balik bukit. Pak Tarno berdiri di pematang sawah, tidak bergerak. Beberapa tetangga ikut keluar.",
+            "Tetes pertama jatuh tepat di pipi Pak Tarno. Ia tidak mengelap. Ia biarkan hujan membasahinya dari ujung kepala sampai kaki, matanya terpejam.",
+            "Anak-anak berlarian keluar sambil berteriak kegirangan. Tapi Pak Tarno tetap diam berdiri. Ada doa yang baru saja terjawab, dan ia sedang mensyukurinya dalam diam."
+          ],
+          pertanyaan: [
+            { soal: "Apa dampak kekeringan bagi warga desa?", jawab: "Sawah retak dan sumur menipis airnya" },
+            { soal: "Mengapa Pak Tarno tidak mengelap tetes hujan di pipinya?", jawab: "Karena ia mensyukuri hujan yang sudah lama ditunggu" },
+            { soal: "Bagaimana perbedaan reaksi Pak Tarno dan anak-anak saat hujan turun?", jawab: "Anak-anak berlarian gembira, Pak Tarno diam mensyukuri dalam hati" }
+          ]
+        },
+        {
+          judul: "Radio Tua Milik Kakek",
+          gambar: "📻",
+          isi: [
+            "Di sudut ruang tamu rumah Kakek Wiryo, ada sebuah radio tua yang tidak pernah dipindah. Kulitnya sudah menguning, kenopnya sudah longgar, tapi setiap sore kakek selalu menyalakannya.",
+            "Hendra, cucu kakek yang baru pulang dari kota, mentertawakannya. 'Kek, zaman sekarang sudah ada streaming. Radionya disimpan saja, jadi pajangan antik,' katanya.",
+            "Kakek tersenyum. Ia tidak marah. 'Coba dengarkan dulu,' katanya pelan. Hendra duduk malas-malasan, tapi kemudian diam. Dari radio itu mengalun lagu yang pernah ia dengar dari ibunya waktu kecil.",
+            "'Ibu kamu suka lagu itu,' kata kakek. 'Dulu kami dengarkan bersama di sini, sebelum ia merantau.' Suara kakek tidak bergetar, tapi matanya berbicara banyak.",
+            "Hendra tidak lagi menertawakan radio itu. Benda tua itu bukan sekadar alat — ia adalah jembatan antara kakek dan kenangan yang tidak bisa di-streaming dari mana pun."
+          ],
+          pertanyaan: [
+            { soal: "Apa yang Hendra sarankan untuk radio tua kakek?", jawab: "Disimpan saja sebagai pajangan antik" },
+            { soal: "Mengapa kakek tidak mau menyimpan radio itu?", jawab: "Karena radio itu menyimpan kenangan bersama ibu Hendra" },
+            { soal: "Apa yang membuat Hendra berubah pikiran tentang radio itu?", jawab: "Ia mendengar lagu kesukaan ibunya dari radio tersebut" }
+          ]
+        },
+        {
+          judul: "Langkah Pertama",
+          gambar: "🦽",
+          isi: [
+            "Setelah kecelakaan setahun lalu, Dion harus belajar berjalan lagi dari nol. Dokter bilang prosesnya butuh waktu. Dion tahu itu, tapi mengetahui dan menjalaninya adalah dua hal yang sangat berbeda.",
+            "Setiap sesi fisioterapi terasa seperti mendaki gunung dengan lutut terluka. Ada hari-hari di mana Dion ingin menyerah dan duduk di kursi roda selamanya. Itu lebih mudah.",
+            "Tapi ada satu foto yang selalu ia lihat di dinding kamarnya — foto ia dan adiknya berlarian di pantai, tertawa kencang. Foto itu diambil dua tahun lalu, sebelum segalanya berubah.",
+            "Suatu hari, tanpa alat bantu, Dion berdiri sendiri selama dua puluh detik. Fisioterapisnya bertepuk tangan. Dion tidak menangis — ia sudah kehabisan air mata berbulan-bulan lalu.",
+            "Tapi malam itu, ia mengirim pesan ke adiknya: 'Aku mau ke pantai lagi.' Adiknya membalas dengan satu emoji — gambar berlari. Itu cukup."
+          ],
+          pertanyaan: [
+            { soal: "Apa yang membuat Dion terus berjuang dalam fisioterapi?", jawab: "Foto ia dan adiknya berlarian di pantai" },
+            { soal: "Apa pencapaian Dion pada suatu hari di sesi fisioterapi?", jawab: "Berdiri sendiri tanpa alat bantu selama dua puluh detik" },
+            { soal: "Apa makna pesan Dion kepada adiknya di akhir cerita?", jawab: "Dion sudah siap dan bertekad untuk pulih seperti dulu" }
+          ]
+        },
+        {
+          judul: "Nilai Sembilan Puluh",
+          gambar: "📝",
+          isi: [
+            "Mira mendapat nilai sembilan puluh di ulangan bahasa Indonesia. Ia senang, tapi tidak sebesar yang ia bayangkan. Yang membuatnya penasaran justru sepuluh poin yang hilang.",
+            "Ia menemui Bu Dewi setelah jam pelajaran. 'Bu, yang salah di mana?' Bu Dewi membuka kertasnya dan menunjuk satu soal esai. 'Jawabanmu benar secara fakta, tapi kamu tidak menjawab pertanyaannya.'",
+            "Mira membaca soal itu lagi. 'Ceritakan pengalamanmu yang mengubah cara pandangmu.' Ia menulis tentang liburan ke Bali yang menyenangkan. Memang benar terjadi, tapi tidak menjawab inti pertanyaan.",
+            "'Pengalaman yang mengubah cara pandang tidak harus dramatis,' kata Bu Dewi. 'Bisa dari hal kecil — percakapan singkat, buku yang dibaca, bahkan dari kesalahan.'",
+            "Mira pulang dengan kertas bertanda merah di satu soal itu. Tapi ia pulang dengan pemahaman baru: menulis bukan soal menghafal fakta, melainkan soal kejujuran dalam menjawab."
+          ],
+          pertanyaan: [
+            { soal: "Mengapa Mira menemui Bu Dewi setelah pelajaran?", jawab: "Untuk mengetahui bagian mana yang salah dalam jawabannya" },
+            { soal: "Apa kesalahan Mira dalam menjawab soal esai?", jawab: "Jawabannya benar secara fakta tapi tidak menjawab inti pertanyaan" },
+            { soal: "Apa pelajaran yang Mira dapatkan dari pertemuan itu?", jawab: "Menulis bukan soal fakta tapi tentang kejujuran dalam menjawab" }
+          ]
+        },
+        {
+          judul: "Ladang di Atas Atap",
+          gambar: "🌱",
+          isi: [
+            "Keluarga Pak Eko tinggal di rumah kontrakan kecil di tengah kota yang padat. Tidak ada halaman, tidak ada tanah. Tapi Pak Eko punya ide yang tidak biasa — ia menanam sayuran di atap rumah.",
+            "Dengan pot-pot bekas cat dan tanah yang dibeli di toko pertanian, ia mulai menanam bayam, kangkung, dan tomat. Tetangga awalnya menganggapnya aneh. Anak-anaknya pun sempat malu.",
+            "Tiga bulan kemudian, atap itu berubah menjadi ladang kecil yang subur. Ibu membawa hasil panen ke dapur. Bayam dari atap sendiri terasa lebih manis dari yang dibeli di pasar — atau mungkin rasanya sama, tapi ada kebanggaan yang ikut di dalamnya.",
+            "Seorang jurnalis lokal mendengar cerita itu dan menulis artikel tentang Pak Eko. Banyak warga kota yang terinspirasi dan mulai melakukan hal serupa.",
+            "Pak Eko tidak menyangka kebunnya akan dikenal orang. 'Saya cuma tidak mau menyerah hanya karena tidak punya tanah,' katanya saat diwawancara."
+          ],
+          pertanyaan: [
+            { soal: "Di mana Pak Eko menanam sayurannya?", jawab: "Di atap rumah kontrakan" },
+            { soal: "Apa yang ditanam Pak Eko di atap rumahnya?", jawab: "Bayam, kangkung, dan tomat" },
+            { soal: "Apa pesan Pak Eko yang bisa kita ambil dari cerita ini?", jawab: "Jangan menyerah hanya karena keterbatasan yang ada" }
+          ]
+        }
+      ]
+    };
+
+    let cerpenIndex = 0;
+    let cerpenJawaban = {};   // { 0: "jawaban murid", ... }
+    let cerpenDikirim = false;
+    let showParagraf = 0;     // index paragraf yang sedang ditampilkan (mode baca per-paragraf)
+
+    function getCerpenBank() {
+      return (umurSiswa >= 8 && umurSiswa <= 11) ? cerpenData.tingkat2 : cerpenData.tingkat3;
+    }
+
+    // ========== RENDER CERPEN ==========
+    function renderCerpen() {
+      const bank = getCerpenBank();
+      const cerpen = bank[cerpenIndex];
+      const total = bank.length;
+
+      // Mode baca: tampilkan paragraf satu per satu
+      const paragraf = cerpen.isi;
+      const isLastParagraf = showParagraf >= paragraf.length - 1;
+
+      // Bangun HTML paragraf (yang sudah "dibuka")
+      let isiHtml = paragraf.slice(0, showParagraf + 1).map((p, i) => `
+        <p style="
+          margin-bottom: 14px;
+          line-height: 1.8;
+          font-size: 1rem;
+          color: ${i === showParagraf ? '#3a3a3a' : '#777'};
+          animation: ${i === showParagraf ? 'fadeInPar 0.4s ease' : 'none'};
+        ">${p}</p>
+      `).join("");
+
+      // Pertanyaan pemahaman (muncul setelah paragraf terakhir dibaca)
+      let pertanyaanHtml = "";
+      if (isLastParagraf) {
+        pertanyaanHtml = `
+          <div style="background:#fff8e1; border-radius:30px; padding:20px; margin-top:20px; border:2px dashed #ffb347;">
+            <h3 style="color:#c25d00; margin-bottom:15px; font-size:1rem;">💡 Pertanyaan Pemahaman</h3>
+            ${cerpen.pertanyaan.map((q, i) => `
+              <div style="margin-bottom:18px;">
+                <p style="font-weight:bold; color:#5a3a1a; margin-bottom:8px;">${i + 1}. ${q.soal}</p>
+                ${cerpenDikirim
+                  ? `<div style="background:${cerpenJawaban[i]?.toLowerCase().includes(q.jawab.toLowerCase().split(' ')[0]) ? '#c8e6c9' : '#ffcdd2'}; 
+                        border-radius:20px; padding:10px 15px; font-size:0.9rem; color:#333;">
+                       <strong>Jawabanmu:</strong> ${cerpenJawaban[i] || '(kosong)'}<br>
+                       <strong>Kunci:</strong> ${q.jawab}
+                     </div>`
+                  : `<input type="text" id="cerpen_jawab_${i}" 
+                       value="${cerpenJawaban[i] || ''}"
+                       placeholder="Tulis jawabanmu di sini..."
+                       style="width:100%; padding:10px 16px; border-radius:20px; border:2px solid #ffcd94; 
+                              font-size:0.95rem; box-sizing:border-box; font-family:inherit;"
+                       oninput="cerpenJawaban[${i}] = this.value">`
+                }
+              </div>
+            `).join("")}
+            ${!cerpenDikirim
+              ? `<button onclick="cerpenKirim()" style="background:linear-gradient(135deg,#ffb347,#ff8c42); border:none; padding:10px 28px; border-radius:40px; color:white; font-weight:bold; cursor:pointer; font-size:1rem; margin-top:5px;">
+                   ✅ Kirim Jawaban
+                 </button>`
+              : `<button onclick="cerpenReset()" style="background:#7986cb; border:none; padding:10px 28px; border-radius:40px; color:white; font-weight:bold; cursor:pointer; font-size:1rem; margin-top:5px;">
+                   🔄 Coba Lagi
+                 </button>`
+            }
+          </div>
+        `;
+      }
+
+      document.getElementById("mainContent").innerHTML = `
+        <style>
+          @keyframes fadeInPar {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+          }
+        </style>
+        <div class="reading-container" style="max-width:680px; margin:0 auto;">
+          <a href="dashboard.html" class="btn btn-back">← Kembali</a>
+          ${getTabHtml()}
+
+          <div style="display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap;">
+            ${bank.map((c, i) => `
+              <button onclick="cerpenGanti(${i})"
+                style="background:${i === cerpenIndex ? '#ffb347' : '#ffefcf'};
+                       border:2px solid #ffb347; border-radius:30px; padding:6px 16px;
+                       font-weight:bold; cursor:pointer; color:${i === cerpenIndex ? 'white' : '#c25d00'};
+                       font-size:0.85rem;">
+                ${c.gambar} ${c.judul}
+              </button>
+            `).join("")}
+          </div>
+
+          <div style="background:#fff3e0; border-radius:40px; padding:25px;">
+            <div style="text-align:center; margin-bottom:18px;">
+              <span style="font-size:2.5rem;">${cerpen.gambar}</span>
+              <h2 style="color:#c25d00; margin:8px 0 4px; font-size:1.3rem;">${cerpen.judul}</h2>
+              <span style="font-size:0.8rem; color:#8B5E3C;">
+                Paragraf ${showParagraf + 1} / ${paragraf.length}
+              </span>
+            </div>
+
+            <div style="background:white; border-radius:30px; padding:20px 22px; min-height:120px;">
+              ${isiHtml}
+            </div>
+
+            ${pertanyaanHtml}
+
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+              <button onclick="cerpenDengar()" style="background:#7986cb; border:none; padding:8px 20px; border-radius:40px; color:white; font-weight:bold; cursor:pointer;">
+                🔊 Dengarkan
+              </button>
+              ${!isLastParagraf
+                ? `<button onclick="cerpenLanjut()" style="background:#4caf50; border:none; padding:8px 22px; border-radius:40px; color:white; font-weight:bold; cursor:pointer;">
+                     Lanjut Baca ➡
+                   </button>`
+                : ''
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cerpenLanjut() {
+      const bank = getCerpenBank();
+      const cerpen = bank[cerpenIndex];
+      if (showParagraf < cerpen.isi.length - 1) {
+        showParagraf++;
+        renderCerpen();
+      }
+    }
+
+    function cerpenDengar() {
+      const bank = getCerpenBank();
+      const cerpen = bank[cerpenIndex];
+      speak(cerpen.isi[showParagraf]);
+    }
+
+    function cerpenGanti(idx) {
+      cerpenIndex = idx;
+      showParagraf = 0;
+      cerpenJawaban = {};
+      cerpenDikirim = false;
+      renderCerpen();
+    }
+
+    function cerpenKirim() {
+      cerpenDikirim = true;
+      updateCerpenProgress(currentUser);
+      renderCerpen();
+    }
+
+    function cerpenReset() {
+      cerpenJawaban = {};
+      cerpenDikirim = false;
+      renderCerpen();
+    }
+
+    // ========== CONTROLLER TAB ==========
+    function switchTab(tab) {
+      currentTab = tab;
+      if (tab === 'mengenal_objek') {
+          renderMengenalPage();
+      } else if (tab === 'mengeja') {
+          renderMengejaPage();
+      } else if (tab === 'cerpen') {
+          cerpenIndex = 0;
+          showParagraf = 0;
+          cerpenJawaban = {};
+          cerpenDikirim = false;
+          renderCerpen();
+      } else if (tab === 'fill_blank') {
+          initFtbUrutan();
+          renderFillBlank();
+      } else if (tab === 'fill_spok') {
+          initSpokUrutan();
+          renderFillSpok();
+      } else {
+          renderTesMembaca();
+      }
+    }
+    
+    // Inisialisasi Pertama
+    switchTab(currentTab);
+</script>
+</body>
+</html>

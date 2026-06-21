@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Dashboard Guru | Belajar Ceria</title>
+  <link rel="stylesheet" href="../assets/style-umum.css">
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .stats-container { background: #fef7e6; border-radius: 50px; padding: 1.5rem; }
+
+    /* Ringkasan kelas */
+    .ringkasan-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .ringkasan-card {
+      background: white; border-radius: 24px; padding: 14px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .ringkasan-card .num { font-size: 1.6rem; font-weight: bold; color: #ff8c42; }
+    .ringkasan-card .lbl { font-size: 0.72rem; color: #8B5E3C; font-weight: bold; }
+
+    .table-wrapper {
+      max-height: 480px; overflow-y: auto; overflow-x: auto;
+      border-radius: 30px; margin-top: 15px; border: 1px solid #ffdd99;
+    }
+    table { width: 100%; border-collapse: collapse; background: white; min-width: 1150px; }
+    th {
+      background: #ffb347; color: white; padding: 12px 10px;
+      font-weight: bold; position: sticky; top: 0; z-index: 10; white-space: nowrap;
+    }
+    td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #f0e0c0; white-space: nowrap; }
+    tr.row-murid { cursor: pointer; transition: background 0.15s; }
+    tr.row-murid:hover { background: #fff8ec; }
+    tr.row-detail td { background: #fffaf0; text-align: left; padding: 0; }
+
+    .progress-bar { background: #eee; border-radius: 20px; height: 20px; width: 100%; min-width: 80px; overflow: hidden; }
+    .progress-fill { background: #4caf50; height: 100%; border-radius: 20px; }
+    .detail-btn { background: #ffb347; border: none; padding: 5px 12px; border-radius: 30px; color: white; cursor: pointer; font-size: 0.75rem; }
+    .add-btn { background: #4caf50; border: none; padding: 10px 20px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .reset-btn { background: #ff8c42; border: none; padding: 10px 20px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; margin-top: 20px; margin-left: 10px; }
+    .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    .filter-btn { background: #ffe0b5; border: none; padding: 6px 15px; border-radius: 30px; cursor: pointer; font-size: 0.85rem; }
+    .filter-btn.active { background: #ffb347; color: white; }
+    .badge-small { display: inline-block; background: #ffb347; border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; color: white; }
+    .info-text { text-align: center; margin-top: 10px; font-size: 0.8rem; color: #8B5E3C; }
+    .search-box {
+      width: 100%; max-width: 320px; padding: 10px 18px; border-radius: 30px;
+      border: 2px solid #ffcd94; font-size: 0.9rem; margin-bottom: 14px; font-family: inherit;
+    }
+
+    /* Panel breakdown sub-mode (dropdown per murid) */
+    .breakdown-panel { padding: 16px 20px 20px 20px; }
+    .breakdown-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .breakdown-kategori {
+      background: white; border-radius: 18px; padding: 12px 14px;
+      border: 1px solid #ffe0b5;
+    }
+    .breakdown-kategori h4 { color: #c25d00; font-size: 0.85rem; margin-bottom: 8px; }
+    .breakdown-item {
+      display: flex; justify-content: space-between; font-size: 0.78rem;
+      color: #5a3a1a; padding: 3px 0;
+    }
+    .breakdown-item b { color: #ff8c42; }
+    .breakdown-empty { font-size: 0.75rem; color: #aaa; font-style: italic; }
+    .chevron { display: inline-block; transition: transform 0.2s; margin-right: 4px; }
+    .chevron.open { transform: rotate(90deg); }
+
+    @media (max-width: 600px) {
+      .stats-container { padding: 1rem; }
+      .table-wrapper { max-height: 380px; }
+      .filter-btn { padding: 4px 10px; font-size: 0.7rem; }
+      th, td { padding: 6px 4px; font-size: 0.7rem; }
+      .detail-btn { padding: 3px 8px; font-size: 0.65rem; }
+      .breakdown-grid { grid-template-columns: 1fr; }
+      .ringkasan-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo"><h2>👩‍🏫 Panel Guru</h2></div>
+    <div class="user-info">
+      <span>👨‍🏫 Admin</span>
+      <button class="logout-btn" onclick="logoutGuru()">🚪 Keluar</button>
+    </div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/guru.js"></script>
+<script>
+    let currentFilter = "semua";
+    let searchQuery = "";
+    let expandedRow = null;
+
+    // Label sub-mode untuk ditampilkan di breakdown
+    const SUBMODE_LABELS_BERHITUNG = {
+      berhitung_tangkap:   "🎈 Tangkap & Hitung",
+      berhitung_balon:     "🎈 Pecah Balon Kategori",
+      berhitung_makan:     "🐮 Beri Makan Hewan",
+      berhitung_mesin:     "⚙️ Mesin Angka Bolong",
+      berhitung_timbangan: "⚖️ Timbangan Ajaib",
+      berhitung_katak:     "🐸 Katak Pelompat",
+      berhitung_kasir:     "💼 Simulasi Kasir",
+      berhitung_brankas:   "🔐 Brankas Detektif",
+      berhitung_kafe:      "☕ Manajer Kafe"
+    };
+    const SUBMODE_LABELS_MEMBACA = {
+      membaca_mengeja: "🔊 Mengeja Kata",
+      membaca_kata:    "🎤 Baca Kata",
+      membaca_kalimat: "📖 Baca Kalimat"
+    };
+
+    function getStudentStats() {
+      let stats = [];
+      for (let student of studentsList) {
+        let p = getStudentProgress(student);
+        let writtenCount = (p.writtenLetters || []).length;
+        let totalMembaca = (p.readCount || 0); // sudah termasuk mengeja, baca kata/kalimat, cerpen, fill blank, spok
+        let totalAktivitas = (p.writeCount||0) + totalMembaca + (p.mathCount||0);
+
+        stats.push({
+          nama:          student,
+          umur:          p.umur || '-',
+          menulis:       p.writeCount       || 0,
+          hurufDikuasai: writtenCount,
+          membaca:       totalMembaca,
+          cerpen:        p.cerpenCount      || 0,
+          fillBlank:     p.fillBlankCount   || 0,
+          spok:          p.spokCount        || 0,
+          berhitung:     p.mathCount        || 0,
+          perfectMath:   p.perfectMathCount || 0,
+          streak:        p.streakDays       || 0,
+          totalAktivitas,
+          lencana:       (p.achievements||[]).length,
+          totalLencana:  achievements.length,
+          persenHuruf:   Math.round((writtenCount / 26) * 100),
+          subModeStats:  p.subModeStats || {}
+        });
+      }
+      stats.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+      return stats;
+    }
+
+    function buatBreakdownHtml(s) {
+      // Pisahkan subModeStats berdasarkan prefix
+      let berhitungEntries = Object.entries(s.subModeStats).filter(([k]) => k.startsWith('berhitung_'));
+      let membacaEntries = Object.entries(s.subModeStats).filter(([k]) => k.startsWith('membaca_'));
+
+      let berhitungHtml = berhitungEntries.length > 0
+        ? berhitungEntries.sort((a,b) => b[1]-a[1]).map(([k, v]) =>
+            `<div class="breakdown-item"><span>${SUBMODE_LABELS_BERHITUNG[k] || k}</span><b>${v}x</b></div>`
+          ).join("")
+        : `<div class="breakdown-empty">Belum ada aktivitas tercatat</div>`;
+
+      let membacaHtml = `
+        ${membacaEntries.length > 0 ? membacaEntries.sort((a,b) => b[1]-a[1]).map(([k, v]) =>
+            `<div class="breakdown-item"><span>${SUBMODE_LABELS_MEMBACA[k] || k}</span><b>${v}x</b></div>`
+          ).join("") : ''}
+        <div class="breakdown-item"><span>📰 Cerpen dibaca</span><b>${s.cerpen}x</b></div>
+        <div class="breakdown-item"><span>✏️ Isi Kata (Fill Blank)</span><b>${s.fillBlank}x</b></div>
+        <div class="breakdown-item"><span>🧩 Susun SPOK</span><b>${s.spok}x</b></div>
+        ${membacaEntries.length === 0 && s.cerpen === 0 && s.fillBlank === 0 && s.spok === 0 ? `<div class="breakdown-empty">Belum ada aktivitas tercatat</div>` : ''}
+      `;
+
+      return `
+        <div class="breakdown-panel">
+          <div class="breakdown-grid">
+            <div class="breakdown-kategori">
+              <h4>✍️ Menulis</h4>
+              <div class="breakdown-item"><span>Total huruf ditulis</span><b>${s.menulis}x</b></div>
+              <div class="breakdown-item"><span>Huruf dikuasai</span><b>${s.hurufDikuasai}/26</b></div>
+            </div>
+            <div class="breakdown-kategori">
+              <h4>📖 Membaca (${s.membaca}x total)</h4>
+              ${membacaHtml}
+            </div>
+            <div class="breakdown-kategori">
+              <h4>🔢 Berhitung (${s.berhitung}x total)</h4>
+              ${berhitungHtml}
+              <div class="breakdown-item" style="margin-top:6px; border-top:1px dashed #ffe0b5; padding-top:6px;">
+                <span>💯 Nilai sempurna</span><b>${s.perfectMath}x</b>
+              </div>
+            </div>
+            <div class="breakdown-kategori">
+              <h4>🔥 Lainnya</h4>
+              <div class="breakdown-item"><span>Umur tercatat</span><b>${s.umur} th</b></div>
+              <div class="breakdown-item"><span>Hari belajar beruntun</span><b>${s.streak} hari</b></div>
+              <div class="breakdown-item"><span>Lencana didapat</span><b>${s.lencana}/${s.totalLencana}</b></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      let allStats = getStudentStats();
+
+      // Filter pencarian nama
+      let filteredStats = allStats;
+      if (searchQuery.trim()) {
+        let q = searchQuery.trim().toLowerCase();
+        filteredStats = filteredStats.filter(s => s.nama.toLowerCase().includes(q));
+      }
+      if (currentFilter === "aktif")  filteredStats = filteredStats.filter(s => s.totalAktivitas > 0);
+      if (currentFilter === "perlu")  filteredStats = filteredStats.filter(s => s.persenHuruf < 25);
+
+      // Ringkasan kelas (dari semua murid, bukan hasil filter)
+      let totalMurid = allStats.length;
+      let totalAktif = allStats.filter(s => s.totalAktivitas > 0).length;
+      let totalAktivitasSemua = allStats.reduce((sum, s) => sum + s.totalAktivitas, 0);
+      let rataPersenHuruf = totalMurid > 0 ? Math.round(allStats.reduce((sum, s) => sum + s.persenHuruf, 0) / totalMurid) : 0;
+      let totalLencanaSemua = allStats.reduce((sum, s) => sum + s.lencana, 0);
+
+      let html = `
+        <div class="stats-container">
+          <h2 style="color:#5a3a1a; margin-bottom:15px;">📊 Progress Belajar Murid</h2>
+
+          <div class="ringkasan-row">
+            <div class="ringkasan-card"><div class="num">${totalMurid}</div><div class="lbl">👥 TOTAL MURID</div></div>
+            <div class="ringkasan-card"><div class="num">${totalAktif}</div><div class="lbl">⭐ MURID AKTIF</div></div>
+            <div class="ringkasan-card"><div class="num">${totalAktivitasSemua}</div><div class="lbl">📈 TOTAL AKTIVITAS</div></div>
+            <div class="ringkasan-card"><div class="num">${rataPersenHuruf}%</div><div class="lbl">🔤 RATA HURUF</div></div>
+            <div class="ringkasan-card"><div class="num">${totalLencanaSemua}</div><div class="lbl">🏆 TOTAL LENCANA</div></div>
+          </div>
+
+          <input type="text" class="search-box" placeholder="🔍 Cari nama murid..." value="${searchQuery}" oninput="setSearch(this.value)">
+
+          <div class="filter-buttons">
+            <button class="filter-btn ${currentFilter==='semua'?'active':''}" onclick="setFilter('semua')">📋 Semua (${allStats.length})</button>
+            <button class="filter-btn ${currentFilter==='aktif'?'active':''}" onclick="setFilter('aktif')">⭐ Aktif (${allStats.filter(s=>s.totalAktivitas>0).length})</button>
+            <button class="filter-btn ${currentFilter==='perlu'?'active':''}" onclick="setFilter('perlu')">📖 Perlu Bimbingan (${allStats.filter(s=>s.persenHuruf<25).length})</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama</th>
+                  <th>Umur</th>
+                  <th>✍️ Menulis</th>
+                  <th>🔤 Huruf</th>
+                  <th>📖 Membaca</th>
+                  <th>🔢 Berhitung</th>
+                  <th>📊 Progres</th>
+                  <th>🏆 Lencana</th>
+                  <th>⭐ Total</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+
+      let no = 1;
+      for (let s of filteredStats) {
+        let warna = s.persenHuruf >= 50 ? "#4caf50" : (s.persenHuruf >= 25 ? "#ff9800" : "#f44336");
+        let isOpen = expandedRow === s.nama;
+        html += `
+          <tr class="row-murid" onclick="toggleExpand('${s.nama}')">
+            <td>${no++}</td>
+            <td style="text-align:left;"><span class="chevron ${isOpen ? 'open' : ''}">▶</span><strong>${s.nama}</strong></td>
+            <td>${s.umur}</td>
+            <td>${s.menulis}x</td>
+            <td>${s.hurufDikuasai}/26</td>
+            <td>${s.membaca}x</td>
+            <td>${s.berhitung}x</td>
+            <td>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${s.persenHuruf}%; background:${warna};"></div>
+              </div>
+              <span style="font-size:0.65rem;">${s.persenHuruf}%</span>
+            </td>
+            <td><span class="badge-small">${s.lencana}/${s.totalLencana}</span></td>
+            <td><strong>${s.totalAktivitas}</strong></td>
+            <td><button class="detail-btn" onclick="event.stopPropagation(); lihatDetail('${s.nama}')">Detail</button></td>
+          </tr>
+        `;
+        if (isOpen) {
+          html += `<tr class="row-detail"><td colspan="11">${buatBreakdownHtml(s)}</td></tr>`;
+        }
+      }
+
+      if (filteredStats.length === 0) {
+        html += `<tr><td colspan="11" style="text-align:center;">Tidak ada murid yang cocok</td></tr>`;
+      }
+
+      html += `
+              </tbody>
+            </table>
+          </div>
+          <div class="info-text">Menampilkan ${filteredStats.length} dari ${allStats.length} murid. Klik baris untuk lihat rincian per aktivitas.</div>
+
+          <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button class="add-btn" onclick="tambahMurid()">➕ Tambah Murid Baru</button>
+            <button class="reset-btn" onclick="resetDataGuru()">🔄 Reset Semua Data</button>
+          </div>
+          <div id="msg" class="message" style="margin-top:15px;"></div>
+        </div>
+      `;
+
+      document.getElementById("mainContent").innerHTML = html;
+    }
+
+    function toggleExpand(nama) {
+      expandedRow = (expandedRow === nama) ? null : nama;
+      renderDashboard();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      renderDashboard();
+    }
+
+    function setSearch(val) {
+      searchQuery = val;
+      renderDashboard();
+    }
+
+    function tambahMurid() {
+      let newName = prompt("Masukkan nama murid baru:");
+      if (newName && newName.trim()) {
+        let formattedName = newName.trim().charAt(0).toUpperCase() + newName.trim().slice(1).toLowerCase();
+        if (addStudent(formattedName)) {
+          document.getElementById("msg").className = "message success";
+          document.getElementById("msg").innerHTML = `✅ Murid ${formattedName} berhasil ditambahkan!`;
+          setTimeout(() => renderDashboard(), 1000);
+        } else {
+          document.getElementById("msg").className = "message error";
+          document.getElementById("msg").innerHTML = `❌ Nama ${formattedName} sudah ada!`;
+        }
+      }
+    }
+
+    function resetDataGuru() {
+      if (confirm("Yakin ingin mereset semua data? Semua progress murid akan hilang!")) {
+        localStorage.clear();
+        alert("Data telah direset! Halaman akan dimuat ulang.");
+        window.location.reload();
+      }
+    }
+
+    function lihatDetail(nama) {
+      window.location.href = `detail-murid.html?nama=${encodeURIComponent(nama)}`;
+    }
+
+    function logoutGuru() {
+      sessionStorage.removeItem("bc_teacher_logged");
+      window.location.href = "login.html";
+    }
+
+    // Cek auth
+    if (sessionStorage.getItem("bc_teacher_logged") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    renderDashboard();
+
+    window.setFilter = setFilter;
+    window.setSearch = setSearch;
+    window.toggleExpand = toggleExpand;
+    window.tambahMurid = tambahMurid;
+    window.resetDataGuru = resetDataGuru;
+    window.lihatDetail = lihatDetail;
+    window.logoutGuru = logoutGuru;
+</script>
+</body>
+</html>

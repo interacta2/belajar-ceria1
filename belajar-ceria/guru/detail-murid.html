@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Detail Murid | Belajar Ceria</title>
+  <link rel="stylesheet" href="../assets/style-umum.css">
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .detail-container { background: white; border-radius: 50px; padding: 1.5rem; }
+    .profil-header {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #fff3e0, #ffe0b5);
+      border-radius: 30px; padding: 18px 22px; margin-bottom: 20px;
+    }
+    .profil-avatar { font-size: 3.2rem; }
+    .profil-info h2 { color: #c25d00; margin-bottom: 4px; }
+    .profil-info p { color: #8B5E3C; font-size: 0.85rem; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 20px 0; }
+    .stat-card {
+      background: linear-gradient(135deg, #fff3e0, #ffe0b5);
+      border-radius: 30px; padding: 15px; text-align: center; min-width: 120px; flex: 1;
+    }
+    .stat-number { font-size: 2rem; font-weight: bold; color: #ff8c42; }
+    .stat-label { font-size: 0.8rem; color: #8B5E3C; }
+    .section-title {
+      font-size: 1.2rem; font-weight: bold; color: #c25d00;
+      margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #ffcd94;
+    }
+    .submode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+    .submode-card { background: #fff9f0; border: 1px solid #ffe0b5; border-radius: 22px; padding: 14px 16px; }
+    .submode-card h4 { color: #c25d00; font-size: 0.9rem; margin-bottom: 10px; }
+    .submode-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; color: #5a3a1a; padding: 5px 0; border-bottom: 1px dashed #ffe6c2;
+    }
+    .submode-row:last-child { border-bottom: none; }
+    .submode-row .bar-mini { flex: 1; height: 8px; background: #f0e0c0; border-radius: 10px; margin: 0 10px; overflow: hidden; }
+    .submode-row .bar-mini-fill { height: 100%; background: #ffb347; border-radius: 10px; }
+    .submode-row .val { font-weight: bold; color: #ff8c42; min-width: 32px; text-align: right; }
+    .submode-empty { font-size: 0.78rem; color: #aaa; font-style: italic; padding: 6px 0; }
+    .letter-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .letter-box {
+      width: 60px; height: 60px; background: #f0f8ff; border-radius: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: bold; border: 2px solid #ffcd94;
+    }
+    .letter-box.earned { background: #c8e6c9; border-color: #4caf50; }
+    .letter-box .upper { font-size: 1.3rem; }
+    .letter-box .lower { font-size: 1rem; color: #666; }
+    .badge-grid { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
+    .badge-card { background: #f0f8ff; border-radius: 25px; padding: 10px; text-align: center; width: 110px; }
+    .badge-card.earned { background: #ffb347; color: white; }
+    .badge-card .icon { font-size: 2rem; }
+    .badge-card .name { font-size: 0.7rem; font-weight: bold; }
+    .back-btn {
+      background: #ff8c42; border: none; padding: 8px 20px; border-radius: 40px;
+      color: white; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+    }
+    .number-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .number-box {
+      width: 55px; height: 55px; background: #f0f8ff; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: bold; border: 2px solid #ffcd94;
+    }
+    .number-box.earned { background: #c8e6c9; border-color: #4caf50; }
+    @media (max-width: 600px) {
+      .submode-grid { grid-template-columns: 1fr; }
+      .profil-header { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo"><h2>👩‍🏫 Detail Murid</h2></div>
+    <div class="user-info">
+      <span>👨‍🏫 Admin</span>
+      <button class="logout-btn" onclick="logoutGuru()">🚪 Keluar</button>
+    </div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/guru.js"></script>
+<script>
+    let currentUser = null;
+
+    const SUBMODE_LABELS_BERHITUNG = {
+      berhitung_tangkap:   "🎈 Tangkap & Hitung",
+      berhitung_balon:     "🎈 Pecah Balon Kategori",
+      berhitung_makan:     "🐮 Beri Makan Hewan",
+      berhitung_mesin:     "⚙️ Mesin Angka Bolong",
+      berhitung_timbangan: "⚖️ Timbangan Ajaib",
+      berhitung_katak:     "🐸 Katak Pelompat",
+      berhitung_kasir:     "💼 Simulasi Kasir",
+      berhitung_brankas:   "🔐 Brankas Detektif",
+      berhitung_kafe:      "☕ Manajer Kafe"
+    };
+    const SUBMODE_LABELS_MEMBACA = {
+      membaca_mengeja: "🔊 Mengeja Kata",
+      membaca_kata:    "🎤 Baca Kata",
+      membaca_kalimat: "📖 Baca Kalimat"
+    };
+
+    function logoutGuru() {
+      sessionStorage.removeItem("bc_teacher_logged");
+      window.location.href = "login.html";
+    }
+
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    function buatSubmodeBarHtml(entries, labelMap, maxVal) {
+      if (entries.length === 0) return `<div class="submode-empty">Belum ada aktivitas tercatat</div>`;
+      return entries.sort((a,b) => b[1]-a[1]).map(([k, v]) => {
+        let persen = maxVal > 0 ? Math.round((v / maxVal) * 100) : 0;
+        return `
+          <div class="submode-row">
+            <span>${labelMap[k] || k}</span>
+            <div class="bar-mini"><div class="bar-mini-fill" style="width:${persen}%;"></div></div>
+            <span class="val">${v}x</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDetail() {
+      let studentName = getQueryParam("nama");
+      if (!studentName) {
+        window.location.href = "dashboard.html";
+        return;
+      }
+      currentUser = studentName;
+
+      let progress = getStudentProgress(studentName);
+      let writtenLetters = progress.writtenLetters || [];
+      let writeCount = progress.writeCount || 0;
+      let readCount = progress.readCount || 0;
+      let mathCount = progress.mathCount || 0;
+      let perfectMathCount = progress.perfectMathCount || 0;
+      let streakDays = progress.streakDays || 0;
+      let umur = progress.umur || '-';
+      let earnedIds = progress.achievements || [];
+      let subModeStats = progress.subModeStats || {};
+
+      let berhitungEntries = Object.entries(subModeStats).filter(([k]) => k.startsWith('berhitung_'));
+      let membacaEntries = Object.entries(subModeStats).filter(([k]) => k.startsWith('membaca_'));
+      let maxBerhitung = berhitungEntries.length > 0 ? Math.max(...berhitungEntries.map(e => e[1])) : 0;
+      let maxMembaca = Math.max(
+        membacaEntries.length > 0 ? Math.max(...membacaEntries.map(e => e[1])) : 0,
+        progress.cerpenCount || 0, progress.fillBlankCount || 0, progress.spokCount || 0
+      );
+
+      let allLetters = (typeof alphabetData !== 'undefined') ? alphabetData.map(a => ({ upper: a.upper, lower: a.lower })) : [];
+      let writtenSet = new Set(writtenLetters);
+
+      const allNumbers = ["0","1","2","3","4","5","6","7","8","9"];
+      let writtenNumbers = allNumbers.filter(num => writtenSet.has(num));
+
+      let totalLencana = achievements.length;
+
+      let html = `
+        <div class="detail-container">
+          <button class="back-btn" onclick="window.location.href='dashboard.html'">← Kembali ke Dashboard</button>
+
+          <div class="profil-header">
+            <div class="profil-avatar">🧒</div>
+            <div class="profil-info">
+              <h2>${studentName}</h2>
+              <p>Umur tercatat: ${umur} tahun &nbsp;|&nbsp; 🔥 ${streakDays} hari belajar beruntun &nbsp;|&nbsp; 🏆 ${earnedIds.length}/${totalLencana} lencana</p>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-number">${writeCount}</div>
+              <div class="stat-label">✍️ Total Menulis</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">${readCount}</div>
+              <div class="stat-label">📖 Total Membaca</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">${mathCount}</div>
+              <div class="stat-label">🔢 Total Berhitung</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">${perfectMathCount}</div>
+              <div class="stat-label">💯 Nilai Sempurna</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">${earnedIds.length} / ${totalLencana}</div>
+              <div class="stat-label">🏆 Lencana</div>
+            </div>
+          </div>
+
+          <div class="section-title">🔢 Rincian Aktivitas Berhitung (${mathCount}x total)</div>
+          <div class="submode-grid">
+            <div class="submode-card">
+              <h4>Per Mode Permainan</h4>
+              ${buatSubmodeBarHtml(berhitungEntries, SUBMODE_LABELS_BERHITUNG, maxBerhitung)}
+            </div>
+          </div>
+
+          <div class="section-title">📖 Rincian Aktivitas Membaca (${readCount}x total)</div>
+          <div class="submode-grid">
+            <div class="submode-card">
+              <h4>Per Mode Permainan</h4>
+              ${buatSubmodeBarHtml(membacaEntries, SUBMODE_LABELS_MEMBACA, maxMembaca)}
+            </div>
+            <div class="submode-card">
+              <h4>Aktivitas Lanjutan (Tingkat 3)</h4>
+              <div class="submode-row">
+                <span>📰 Cerpen dibaca</span>
+                <div class="bar-mini"><div class="bar-mini-fill" style="width:${maxMembaca > 0 ? Math.round(((progress.cerpenCount||0)/maxMembaca)*100) : 0}%;"></div></div>
+                <span class="val">${progress.cerpenCount || 0}x</span>
+              </div>
+              <div class="submode-row">
+                <span>✏️ Isi Kata (Fill Blank)</span>
+                <div class="bar-mini"><div class="bar-mini-fill" style="width:${maxMembaca > 0 ? Math.round(((progress.fillBlankCount||0)/maxMembaca)*100) : 0}%;"></div></div>
+                <span class="val">${progress.fillBlankCount || 0}x</span>
+              </div>
+              <div class="submode-row">
+                <span>🧩 Susun SPOK</span>
+                <div class="bar-mini"><div class="bar-mini-fill" style="width:${maxMembaca > 0 ? Math.round(((progress.spokCount||0)/maxMembaca)*100) : 0}%;"></div></div>
+                <span class="val">${progress.spokCount || 0}x</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">🔤 Huruf yang Sudah Ditulis (${writtenLetters.length} / 26)</div>
+          <div class="letter-grid">
+      `;
+
+      for (let letter of allLetters) {
+        let isWritten = writtenSet.has(letter.upper) || writtenSet.has(letter.lower);
+        html += `
+          <div class="letter-box ${isWritten ? 'earned' : ''}">
+            <div class="upper">${letter.upper}</div>
+            <div class="lower">${letter.lower}</div>
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+
+          <div class="section-title">🔢 Angka yang Sudah Ditulis (${writtenNumbers.length} / 10)</div>
+          <div class="number-grid">
+      `;
+
+      for (let num of allNumbers) {
+        let isWritten = writtenSet.has(num);
+        html += `
+          <div class="number-box ${isWritten ? 'earned' : ''}">
+            ${num}
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+
+          <div class="section-title">🏆 Lencana yang Didapat (${earnedIds.length} dari ${totalLencana})</div>
+          <div class="badge-grid">
+      `;
+
+      for (let ach of achievements) {
+        let earned = earnedIds.includes(ach.id);
+        html += `
+          <div class="badge-card ${earned ? 'earned' : ''}">
+            <div class="icon">${ach.icon}</div>
+            <div class="name">${ach.name}</div>
+            <div style="font-size:0.6rem;">${earned ? '✅ Didapat' : '🔒 Belum'}</div>
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      document.getElementById("mainContent").innerHTML = html;
+    }
+
+    if (sessionStorage.getItem("bc_teacher_logged") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    renderDetail();
+    window.logoutGuru = logoutGuru;
+</script>
+</body>
+</html>
